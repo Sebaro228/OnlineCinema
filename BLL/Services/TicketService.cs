@@ -97,7 +97,7 @@ namespace BLL.Services
                 SenderId = id
             });
             await UpdateAsync(ticket);
-            if (ticket.ConversationType == Conversation.Email)
+            if (ticket.ConversationType == Conversation.Email && ticket.AgentId == id)
             {
                 var user = await _userManager.FindByIdAsync(ticket.UserId);
                 var from = _configuration["Support:FromEmail"];
