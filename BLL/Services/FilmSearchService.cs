@@ -23,7 +23,7 @@ namespace BLL.Services
             if (!string.IsNullOrWhiteSpace(filters.Title))
             {
                 string title = filters.Title.Trim();
-                query = query.Where(f => f.Title == title);
+                query = query.Where(f => string.Equals(f.Title, title));
             }
 
             if (!string.IsNullOrWhiteSpace(filters.Description))

@@ -1,6 +1,5 @@
 namespace Domain.DTOs
 {
-    // Search fields match FilmDto; nullable values mean that the filter is not applied.
     public class FilmSearchDto
     {
         public string? Title { get; set; }
