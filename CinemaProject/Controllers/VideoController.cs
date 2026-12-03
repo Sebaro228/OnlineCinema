@@ -3,6 +3,7 @@ using BLL.Services;
 using Domain.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CinemaProject.Controllers
@@ -25,10 +26,15 @@ namespace CinemaProject.Controllers
         };
 
         private readonly IFilmService _service;
-        public VideoController(IFilmService service)
+        private readonly ICurrentUserService _currentUserService;
+        
+        public VideoController(IFilmService service, ICurrentUserService currentUserService)
         {
             _service = service;
+            _currentUserService = currentUserService;
         }
+
+        //Налаштувати не тимчасові посилання на постери та трейлери
 
         [HttpPost("Create")]
         //[Authorize(Roles = "ContentManager")]
@@ -78,17 +84,49 @@ namespace CinemaProject.Controllers
             return Ok();
         }
 
-        [HttpGet("Get")]
-        public async Task<IActionResult> GetVideo(string id)
+        [HttpGet("GetFile")]
+        public async Task<IActionResult> GetVideoFile(string id)
         {
             Film? f = await _service.GetAsync(id);
+
             if (f is null)
                 return NotFound("A film has not been found");
 
+            User? u = await _currentUserService.GetCurrentUserAsync();
+            if (u is null)
+                return Unauthorized();
+
+            if (u.Subscription < f.RequiredSubscription)
+                return Forbid($"Your subscription level is to low. Required: {f.RequiredSubscription}");
+
             if (string.IsNullOrEmpty(f.VideoExtension))
                 return NotFound("A film has no video");
+            
+
             Stream s = await _service.GetVideoAsync(f);
             return File(s, f.VideoMime);
+        }
+
+        [HttpGet("GetTempUrl")]
+        public async Task<IActionResult> GetVideoUrl(string id)
+        {
+            Film? f = await _service.GetAsync(id);
+
+            if (f is null)
+                return NotFound("A film has not been found");
+
+            User? u = await _currentUserService.GetCurrentUserAsync();
+            if (u is null)
+                return Unauthorized();
+
+            if (u.Subscription < f.RequiredSubscription)
+                return Forbid($"Your subscription level is to low. Required: {f.RequiredSubscription}");
+
+            if (string.IsNullOrEmpty(f.VideoExtension))
+                return NotFound("A film has no video");
+
+
+            return Ok(_service.GetVideoUrl(f));
         }
 
         [HttpPut("UpdateVideo")]

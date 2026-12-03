@@ -2,6 +2,7 @@
 using BLL.Interfaces;
 using DAL.Interfaces;
 using DAL.Repository;
+using Domain.DTOs;
 using Domain.Models;
 using System;
 using System.Collections.Generic;
@@ -15,6 +16,7 @@ namespace BLL.Services
     public class FilmService : Service<Film>, IFilmService
     {
         private readonly IFilmRepository _repository;
+        private readonly int ExpiryMinutes = 30;
 
         public FilmService(IFilmRepository repository) : base(repository)
         {
@@ -139,6 +141,13 @@ namespace BLL.Services
             return await _repository.GetPosterAsync(f);
         }
 
+        public UrlDto GetPosterUrl(Film f)
+            => new()
+            {
+                Url = _repository.GetPosterUrl(f, ExpiryMinutes),
+                ExpiryMinutes = ExpiryMinutes
+            };
+
         public async Task<Trailer?> GetTrailerDataAsync(string id)
         {
             return await _repository.GetTrailerDataAsync(id);
@@ -152,10 +161,24 @@ namespace BLL.Services
             return await _repository.GetTrailerFileAsync(t);
         }
 
+        public UrlDto GetTrailerUrl(Trailer t)
+            => new()
+            {
+                Url = _repository.GetTrailerUrl(t, ExpiryMinutes),
+                ExpiryMinutes = ExpiryMinutes
+            };
+
         public async Task<Stream> GetVideoAsync(Film f)
         {
             return await _repository.GetVideoAsync(f);
         }
+
+        public UrlDto GetVideoUrl(Film f)
+            => new()
+            {
+                Url = _repository.GetVideoUrl(f, ExpiryMinutes),
+                ExpiryMinutes = ExpiryMinutes
+            };
 
 
 

@@ -1,4 +1,5 @@
-﻿using Domain.Linking;
+﻿using Domain.Enums;
+using Domain.Linking;
 using System.Text.Json.Serialization;
 
 namespace Domain.Models
@@ -20,5 +21,6 @@ namespace Domain.Models
         public List<FilmParticipation> Participations { get; set; } = new();
         [JsonIgnore]
         public List<User> FavoritedBy { get; set; } = new();
+        public Subscription RequiredSubscription { get; set; } = Subscription.NoSubscription;
     }
 }

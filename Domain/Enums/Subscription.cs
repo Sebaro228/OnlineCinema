@@ -8,6 +8,8 @@ namespace Domain.Enums
 {
     public enum Subscription
     {
-        NoSubscription
+        NoSubscription = 0,
+        Basic = 1,
+        Pro = 2
     }
 }

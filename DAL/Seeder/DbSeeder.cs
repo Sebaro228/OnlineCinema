@@ -35,7 +35,8 @@ namespace DAL.Seeder
                 {
                     Email = email,
                     UserName = name,
-                    EmailConfirmed = true
+                    EmailConfirmed = true,
+                    Subscription = Domain.Enums.Subscription.Pro
                 };
                 var res = await userManager.CreateAsync(admin, password);
                 if (res.Succeeded) await userManager.AddToRoleAsync(admin, Roles.Admin);
