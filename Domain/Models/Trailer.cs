@@ -15,8 +15,8 @@ namespace Domain.Models
         public string Mime { get; set; } = string.Empty;
         public string BlobPath { get; set; } = string.Empty;
         public DateOnly Date { get; set; }
-        public string FilmId { get; set; }
+        public string FilmId { get; set; } = string.Empty;
         [JsonIgnore]
-        public Film Film { get; set; }
+        public Film Film { get; set; } = null!;
     }
 }

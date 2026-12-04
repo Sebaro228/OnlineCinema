@@ -6,8 +6,10 @@ using System.Threading.Tasks;
 
 namespace Domain.Enums
 {
-    public enum Subscription
+    public enum SubscriptionLevel
     {
-        NoSubscription
+        Free,
+        Standart,
+        Pro
     }
 }
