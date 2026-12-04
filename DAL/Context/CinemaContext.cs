@@ -17,7 +17,7 @@ namespace DAL.Context
 
         public DbSet<Film> Films { get; set; }
         public DbSet<Trailer> Trailers { get; set; }
-        public DbSet<User> Users { get; set; }
+        //public DbSet<User> Users { get; set; }
         public DbSet<Participant> Participants { get; set; }
 
         public DbSet<RefreshToken> RefreshTokens { get; set; }
@@ -52,6 +52,12 @@ namespace DAL.Context
             modelBuilder.Entity<User>()
                 .HasMany(u => u.Favorites)
                 .WithMany(f => f.FavoritedBy);
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Subscription)
+                .WithOne(s => s.User)
+                .HasForeignKey<Subscription>(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

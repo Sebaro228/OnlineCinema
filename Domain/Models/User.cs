@@ -14,6 +14,7 @@ namespace Domain.Models
         public string? Avatar { get; set; }
         [JsonIgnore]
         public List<Film> Favorites { get; set; } = new();
-        public Subscription Subscription { get; set; } = Subscription.NoSubscription;
+        //public string SubscriptionId { get; set; } = string.Empty;
+        public Subscription? Subscription { get; set; } = null;
     }
 }
