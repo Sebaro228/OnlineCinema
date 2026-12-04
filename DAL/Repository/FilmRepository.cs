@@ -85,16 +85,8 @@ namespace DAL.Repository
 
 
 
-        private string GetUrl(string blobPath, int urlExpiryMinutes)
-        {
-            BlobClient blobClient = _containerClient.GetBlobClient(blobPath);
-            Uri url = blobClient.GenerateSasUri(
-                BlobSasPermissions.Read,
-                DateTimeOffset.UtcNow.AddMinutes(urlExpiryMinutes)
-            );
-
-            return url.AbsoluteUri;
-        }
+        private string GetUrl(string blobPath)
+            => _containerClient.GetBlobClient(blobPath).Uri.AbsoluteUri;
 
         private async Task<Stream> GetFileAsync(string blobPath)
         {
@@ -105,14 +97,22 @@ namespace DAL.Repository
         public async Task<Stream> GetPosterAsync(Film f)
             => await GetFileAsync(f.PosterBlobPath);
 
-        public string GetPosterUrl(Film f, int urlExpiryMinutes)
-            => GetUrl(f.PosterBlobPath, urlExpiryMinutes);
+        public string GetPosterUrl(Film f)
+            => GetUrl(f.PosterBlobPath);
 
         public async Task<Stream> GetVideoAsync(Film f)
             => await GetFileAsync(f.VideoBlobPath);
 
         public string GetVideoUrl(Film f, int urlExpiryMinutes)
-            => GetUrl(f.VideoBlobPath, urlExpiryMinutes);
+        {
+            BlobClient blobClient = _containerClient.GetBlobClient(f.VideoBlobPath);
+            Uri url = blobClient.GenerateSasUri(
+                BlobSasPermissions.Read,
+                DateTimeOffset.UtcNow.AddMinutes(urlExpiryMinutes)
+            );
+
+            return url.AbsoluteUri;
+        }
 
         public async Task<Trailer?> GetTrailerDataAsync(string trailerId)
             => _context.Trailers.Include(t => t.Film).FirstOrDefault(tr => tr.Id == trailerId);
@@ -120,8 +120,8 @@ namespace DAL.Repository
         public async Task<Stream> GetTrailerFileAsync(Trailer t)
             => await GetFileAsync(t.BlobPath);
 
-        public string GetTrailerUrl(Trailer t, int urlExpiryMinutes)
-            => GetUrl(t.BlobPath, urlExpiryMinutes);
+        public string GetTrailerUrl(Trailer t)
+            => GetUrl(t.BlobPath);
 
 
         public async Task DeletePosterAsync(Film f)

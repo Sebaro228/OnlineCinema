@@ -141,12 +141,8 @@ namespace BLL.Services
             return await _repository.GetPosterAsync(f);
         }
 
-        public UrlDto GetPosterUrl(Film f)
-            => new()
-            {
-                Url = _repository.GetPosterUrl(f, ExpiryMinutes),
-                ExpiryMinutes = ExpiryMinutes
-            };
+        public string GetPosterUrl(Film f)
+            => _repository.GetPosterUrl(f);
 
         public async Task<Trailer?> GetTrailerDataAsync(string id)
         {
@@ -161,19 +157,15 @@ namespace BLL.Services
             return await _repository.GetTrailerFileAsync(t);
         }
 
-        public UrlDto GetTrailerUrl(Trailer t)
-            => new()
-            {
-                Url = _repository.GetTrailerUrl(t, ExpiryMinutes),
-                ExpiryMinutes = ExpiryMinutes
-            };
+        public string GetTrailerUrl(Trailer t)
+            => _repository.GetTrailerUrl(t);
 
         public async Task<Stream> GetVideoAsync(Film f)
         {
             return await _repository.GetVideoAsync(f);
         }
 
-        public UrlDto GetVideoUrl(Film f)
+        public TempUrlDto GetVideoUrl(Film f)
             => new()
             {
                 Url = _repository.GetVideoUrl(f, ExpiryMinutes),

@@ -134,6 +134,21 @@ namespace CinemaProject.Controllers
             return File(await _service.GetTrailerFileAsync(trailerId), t.Mime);
         }
 
+        [HttpGet("GetUrl")]
+        public async Task<IActionResult> GetTrailerUrl(string trailerId)
+        {
+            if (string.IsNullOrWhiteSpace(trailerId))
+                return BadRequest("A trailer id can not be empty");
+
+            Trailer? t = await _service.GetTrailerDataAsync(trailerId);
+            if (t is null)
+                return NotFound("The trailer has not been found");
+            if (string.IsNullOrEmpty(t.Extension))
+                return NotFound("This trailer has no file");
+
+            return Ok(_service.GetTrailerUrl(t));
+        }
+
         [HttpGet("GetAllTrailersData")]
         public async Task<IActionResult> GetAllTrailersData(string filmId)
         {

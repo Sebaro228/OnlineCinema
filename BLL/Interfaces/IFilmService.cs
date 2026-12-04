@@ -13,12 +13,12 @@ namespace BLL.Interfaces
         public Task CreateTrailerDataAsync(Film f, Trailer t);
 
         public Task<Stream> GetPosterAsync(Film f);
-        public UrlDto GetPosterUrl(Film f);
+        public string GetPosterUrl(Film f);
         public Task<Stream> GetVideoAsync(Film f);
-        public UrlDto GetVideoUrl(Film f);
+        public TempUrlDto GetVideoUrl(Film f);
         public Task<Trailer?> GetTrailerDataAsync(string id);
         public Task<Stream> GetTrailerFileAsync(string id);
-        public UrlDto GetTrailerUrl(Trailer t);
+        public string GetTrailerUrl(Trailer t);
 
         public Task DeletePosterAsync(Film f);
         public Task DeleteVideoAsync(Film f);

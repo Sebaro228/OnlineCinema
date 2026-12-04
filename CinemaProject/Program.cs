@@ -114,6 +114,7 @@ builder.Services.AddScoped<IFilmParticipationRepository, FilmParticipationReposi
 builder.Services.AddScoped<IFilmParticipationService, FilmParticipationService>();
 builder.Services.AddScoped<IFavoritesService, FavoritesService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RefreshTokenRepository>();

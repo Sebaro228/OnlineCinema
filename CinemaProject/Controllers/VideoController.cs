@@ -27,11 +27,17 @@ namespace CinemaProject.Controllers
 
         private readonly IFilmService _service;
         private readonly ICurrentUserService _currentUserService;
+        private readonly ISubscriptionService _subscriptionService;
         
-        public VideoController(IFilmService service, ICurrentUserService currentUserService)
+        public VideoController(
+            IFilmService service, 
+            ICurrentUserService currentUserService,
+            ISubscriptionService subscriptionService
+        )
         {
             _service = service;
             _currentUserService = currentUserService;
+            _subscriptionService = subscriptionService;
         }
 
         //Налаштувати не тимчасові посилання на постери та трейлери
@@ -96,8 +102,8 @@ namespace CinemaProject.Controllers
             if (u is null)
                 return Unauthorized();
 
-            if (u.Subscription < f.RequiredSubscription)
-                return Forbid($"Your subscription level is to low. Required: {f.RequiredSubscription}");
+            if (_subscriptionService.GetSubscriptionLevel(u) < f.RequiredSubscription)
+                return BadRequest($"Your subscription level is too low. Required: {f.RequiredSubscription}");
 
             if (string.IsNullOrEmpty(f.VideoExtension))
                 return NotFound("A film has no video");
@@ -119,7 +125,7 @@ namespace CinemaProject.Controllers
             if (u is null)
                 return Unauthorized();
 
-            if (u.Subscription < f.RequiredSubscription)
+            if (_subscriptionService.GetSubscriptionLevel(u) < f.RequiredSubscription)
                 return Forbid($"Your subscription level is to low. Required: {f.RequiredSubscription}");
 
             if (string.IsNullOrEmpty(f.VideoExtension))

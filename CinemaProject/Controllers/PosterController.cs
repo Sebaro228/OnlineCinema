@@ -89,6 +89,19 @@ namespace CinemaProject.Controllers
             return File(s, f.PosterMime);
         }
 
+        [HttpGet("GetUrl")]
+        public async Task<IActionResult> GetPosterUrl(string id)
+        {
+            Film? f = await _service.GetAsync(id);
+            if (f is null)
+                return NotFound("A film has not been found");
+
+            if (string.IsNullOrEmpty(f.PosterExtension))
+                return NotFound("This film has no poster");
+
+            return Ok(_service.GetPosterUrl(f));
+        }
+
         [HttpPut("Update")]
         //[Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> UpdatePoster(string id, IFormFile poster)
