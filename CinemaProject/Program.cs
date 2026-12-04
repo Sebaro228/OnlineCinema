@@ -1,5 +1,6 @@
 using Azure.Identity;
 using Azure.Storage.Blobs;
+using BLL.Hubs;
 using BLL.Interfaces;
 using BLL.Services;
 using CinemaProject.Mapper;
@@ -112,6 +113,8 @@ builder.Services.AddScoped<IParticipantService, ParticipantService>();
 builder.Services.AddScoped<IFilmParticipationRepository, FilmParticipationRepository>();
 builder.Services.AddScoped<IFilmParticipationService, FilmParticipationService>();
 builder.Services.AddScoped<IFavoritesService, FavoritesService>();
+builder.Services.AddScoped<IRepository<Ticket>, TicketRepository>();
+builder.Services.AddScoped<IService<Ticket>, TicketService>();
 
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RefreshTokenRepository>();
@@ -119,8 +122,10 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<TicketService>();
 builder.Services.AddTransient<EmailService>();
 
+builder.Services.AddSignalR(o => o.MaximumReceiveMessageSize = 100 * 1024 * 1024);
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -193,5 +198,5 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
+app.MapHub<ChatHub>("/chatHub");
 app.Run();
