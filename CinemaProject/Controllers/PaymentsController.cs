@@ -1,4 +1,5 @@
 ﻿using BLL.Services;
+using Domain.Enums;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Stripe;
@@ -12,11 +13,13 @@ namespace CinemaProject.Controllers
     {
         private readonly PaymentService _paymentService;
         private readonly UserService _userService;
+        private readonly IConfiguration _configuration;
 
-        public PaymentsController(PaymentService paymentService, UserService userService)
+        public PaymentsController(PaymentService paymentService, UserService userService, IConfiguration configuration)
         {
             _paymentService = paymentService;
             _userService = userService;
+            _configuration = configuration;
         }
 
         [HttpPost("webhook")]
@@ -35,11 +38,25 @@ namespace CinemaProject.Controllers
             }
         }
         [HttpPost("createSession")]
-        public async Task<IActionResult> CreateSession()
+        public async Task<IActionResult> CreateSession(SubscriptionLevel level)
+        {
+            if (level == SubscriptionLevel.Free) return Ok("Free subscription by default");
+            var priceId = level switch
+            {
+                SubscriptionLevel.Standart => _configuration["Stripe:Plans:Standard"],
+                SubscriptionLevel.Pro => _configuration["Stripe:Plans:Pro"]
+            };
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = await _userService.GetAsync(userId);
+            var sessionUrl = await _paymentService.CreateSubscriptionCheckoutSession(userId, user.Email, priceId, user.StripeCustomerId);
+            return Ok(sessionUrl);
+        }
+        [HttpPost("createCustomerPortalSession")]
+        public async Task<IActionResult> CreateCustomerPortalSession()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var user = await _userService.GetAsync(userId);
-            var sessionUrl = await _paymentService.CreateSubscriptionCheckoutSession(userId, user.Email, "", user.StripeCustomerId);
+            var sessionUrl = await _paymentService.CreateCustomerPortalSessionAsync(user.StripeCustomerId);
             return Ok(sessionUrl);
         }
     }
