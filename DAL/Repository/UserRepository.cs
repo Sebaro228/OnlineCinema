@@ -15,8 +15,10 @@ namespace DAL.Repository
 
         public override async Task<User?> GetAsync(string id)
             => await _context.Users
+                .Include(u => u.Subscription)
                 .Include(u => u.Favorites)
                 .FirstOrDefaultAsync(u => string.Equals(u.Id, id));
+                
 
 
 

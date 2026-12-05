@@ -3,13 +3,14 @@ using BLL.Services;
 using Domain.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CinemaProject.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize]
+    [Authorize]
     public class VideoController : ControllerBase
     {
         private static readonly Dictionary<string, string[]> AllowedVideoTypes = new()
@@ -25,13 +26,22 @@ namespace CinemaProject.Controllers
         };
 
         private readonly IFilmService _service;
-        public VideoController(IFilmService service)
+        private readonly ICurrentUserService _currentUserService;
+        private readonly ISubscriptionService _subscriptionService;
+        
+        public VideoController(
+            IFilmService service, 
+            ICurrentUserService currentUserService,
+            ISubscriptionService subscriptionService
+        )
         {
             _service = service;
+            _currentUserService = currentUserService;
+            _subscriptionService = subscriptionService;
         }
 
         [HttpPost("Create")]
-        //[Authorize(Roles = "ContentManager")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> CreateVideo(string id, IFormFile video)
         {
             Film? f = await _service.GetAsync(id);
@@ -65,7 +75,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpDelete("Delete")]
-        //[Authorize(Roles = "ContentManager")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> DeleteVideo(string id)
         {
             Film? f = await _service.GetAsync(id);
@@ -78,21 +88,53 @@ namespace CinemaProject.Controllers
             return Ok();
         }
 
-        [HttpGet("Get")]
-        public async Task<IActionResult> GetVideo(string id)
+        [HttpGet("GetFile")]
+        public async Task<IActionResult> GetVideoFile(string id)
         {
             Film? f = await _service.GetAsync(id);
+
             if (f is null)
                 return NotFound("A film has not been found");
 
+            User? u = await _currentUserService.GetCurrentUserAsync();
+            if (u is null)
+                return Unauthorized();
+
+            if (_subscriptionService.GetSubscriptionLevel(u) < f.RequiredSubscription)
+                return BadRequest($"Your subscription level is too low. Required: {f.RequiredSubscription}");
+
             if (string.IsNullOrEmpty(f.VideoExtension))
                 return NotFound("A film has no video");
+            
+
             Stream s = await _service.GetVideoAsync(f);
             return File(s, f.VideoMime);
         }
 
+        [HttpGet("GetTempUrl")]
+        public async Task<IActionResult> GetVideoUrl(string id)
+        {
+            Film? f = await _service.GetAsync(id);
+
+            if (f is null)
+                return NotFound("A film has not been found");
+
+            User? u = await _currentUserService.GetCurrentUserAsync();
+            if (u is null)
+                return Unauthorized();
+
+            if (_subscriptionService.GetSubscriptionLevel(u) < f.RequiredSubscription)
+                return Forbid($"Your subscription level is to low. Required: {f.RequiredSubscription}");
+
+            if (string.IsNullOrEmpty(f.VideoExtension))
+                return NotFound("A film has no video");
+
+
+            return Ok(_service.GetVideoUrl(f));
+        }
+
         [HttpPut("UpdateVideo")]
-        //[Authorize(Roles = "ContentManager")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> UpdateVideo(string id, IFormFile video)
         {
             Film? f = await _service.GetAsync(id);
