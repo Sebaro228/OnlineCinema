@@ -16,5 +16,6 @@ namespace Domain.Models
         public List<Film> Favorites { get; set; } = new();
         //public string SubscriptionId { get; set; } = string.Empty;
         public Subscription? Subscription { get; set; } = null;
+        public string? StripeCustomerId { get; set; }
     }
 }
