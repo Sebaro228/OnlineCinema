@@ -10,6 +10,7 @@ namespace CinemaProject.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class FavoritesController : ControllerBase
     {
         private readonly IFilmService _filmService;
@@ -27,7 +28,6 @@ namespace CinemaProject.Controllers
             _currentUserService = currentUserService;
         }
 
-        [Authorize]
         [HttpPost("Add")]
         public async Task<IActionResult> AddFavoriteFilm(string filmId)
         {
@@ -43,7 +43,6 @@ namespace CinemaProject.Controllers
             return Ok();
         }
 
-        [Authorize]
         [HttpPost("Remove")]
         public async Task<IActionResult> RemoveFavoriteFilm(string filmId)
         {
@@ -62,7 +61,6 @@ namespace CinemaProject.Controllers
             return Ok();
         }
 
-        [Authorize]
         [HttpPost("Get")]
         public async Task<IActionResult> GetFavorites()
         {

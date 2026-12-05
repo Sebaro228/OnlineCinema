@@ -3,6 +3,7 @@ using BLL.Interfaces;
 using BLL.Services;
 using Domain.DTOs;
 using Domain.Linking;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,6 +11,7 @@ namespace CinemaProject.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class FilmParticipationControllerController : ControllerBase
     {
         private readonly IFilmParticipationService _participationService;
@@ -31,6 +33,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpPost("Create")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> CreateFilmParticipation(FilmParticipationDto dto)
         {
             if (dto is null)
@@ -56,6 +59,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpDelete("Delete")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> DeleteFilmParticipation(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
@@ -88,6 +92,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpPut("Update")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> UpdateFilmParticipations(string id, FilmParticipationDto dto)
         {
             if (string.IsNullOrWhiteSpace(id))

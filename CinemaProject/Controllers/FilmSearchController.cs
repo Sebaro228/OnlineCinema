@@ -1,11 +1,13 @@
 using BLL.Interfaces;
 using Domain.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CinemaProject.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class FilmSearchController : ControllerBase
     {
         private readonly IFilmSearchService _service;
