@@ -8,8 +8,8 @@ namespace Domain.Enums
 {
     public enum SubscriptionLevel
     {
-        Free,
-        Standart,
-        Pro
+        Free = 1,
+        Standart = 2,
+        Pro = 3
     }
 }

@@ -46,7 +46,11 @@ namespace DAL.Migrations
                     b.HasIndex("FilmId", "ParticipantId", "ParticipantRoles")
                         .IsUnique();
 
+<<<<<<< HEAD
                     b.ToTable("FilmParticipation", (string)null);
+=======
+                    b.ToTable("FilmParticipation");
+>>>>>>> a2197560f3f4f157e3a54e017a414b3b9db1d58a
                 });
 
             modelBuilder.Entity("Domain.Models.Film", b =>
@@ -97,7 +101,11 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
+<<<<<<< HEAD
                     b.ToTable("Films", (string)null);
+=======
+                    b.ToTable("Films");
+>>>>>>> a2197560f3f4f157e3a54e017a414b3b9db1d58a
                 });
 
             modelBuilder.Entity("Domain.Models.Message", b =>
@@ -127,7 +135,11 @@ namespace DAL.Migrations
 
                     b.HasIndex("TicketId");
 
+<<<<<<< HEAD
                     b.ToTable("Messages", (string)null);
+=======
+                    b.ToTable("Messages");
+>>>>>>> a2197560f3f4f157e3a54e017a414b3b9db1d58a
                 });
 
             modelBuilder.Entity("Domain.Models.Participant", b =>
@@ -144,7 +156,11 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
+<<<<<<< HEAD
                     b.ToTable("Participants", (string)null);
+=======
+                    b.ToTable("Participants");
+>>>>>>> a2197560f3f4f157e3a54e017a414b3b9db1d58a
                 });
 
             modelBuilder.Entity("Domain.Models.RefreshToken", b =>
@@ -176,7 +192,11 @@ namespace DAL.Migrations
 
                     b.HasIndex("UserId");
 
+<<<<<<< HEAD
                     b.ToTable("RefreshTokens", (string)null);
+=======
+                    b.ToTable("RefreshTokens");
+>>>>>>> a2197560f3f4f157e3a54e017a414b3b9db1d58a
                 });
 
             modelBuilder.Entity("Domain.Models.Subscription", b =>
@@ -196,7 +216,11 @@ namespace DAL.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
+<<<<<<< HEAD
                     b.ToTable("Subscription", (string)null);
+=======
+                    b.ToTable("Subscription");
+>>>>>>> a2197560f3f4f157e3a54e017a414b3b9db1d58a
                 });
 
             modelBuilder.Entity("Domain.Models.Ticket", b =>
@@ -233,7 +257,11 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
+<<<<<<< HEAD
                     b.ToTable("Tickets", (string)null);
+=======
+                    b.ToTable("Tickets");
+>>>>>>> a2197560f3f4f157e3a54e017a414b3b9db1d58a
                 });
 
             modelBuilder.Entity("Domain.Models.Trailer", b =>
@@ -268,7 +296,11 @@ namespace DAL.Migrations
 
                     b.HasIndex("FilmId");
 
+<<<<<<< HEAD
                     b.ToTable("Trailers", (string)null);
+=======
+                    b.ToTable("Trailers");
+>>>>>>> a2197560f3f4f157e3a54e017a414b3b9db1d58a
                 });
 
             modelBuilder.Entity("Domain.Models.User", b =>
@@ -322,9 +354,12 @@ namespace DAL.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
+<<<<<<< HEAD
                     b.Property<string>("StripeCustomerId")
                         .HasColumnType("nvarchar(max)");
 
+=======
+>>>>>>> a2197560f3f4f157e3a54e017a414b3b9db1d58a
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
 
@@ -357,7 +392,11 @@ namespace DAL.Migrations
 
                     b.HasIndex("FavoritesId");
 
+<<<<<<< HEAD
                     b.ToTable("FilmUser", (string)null);
+=======
+                    b.ToTable("FilmUser");
+>>>>>>> a2197560f3f4f157e3a54e017a414b3b9db1d58a
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
