@@ -11,7 +11,7 @@ namespace BLL.Services
 {
     public class SubscriptionService : ISubscriptionService
     {
-        public SubscriptionLevel GetSubscriptionLevel(User u)
-        => u.Subscription?.Level ?? SubscriptionLevel.Free;
+        public Task<SubscriptionLevel> GetSubscriptionLevelAsync(User u)
+        => Task.FromResult(u.Subscription?.Level ?? SubscriptionLevel.Free);
     }
 }

@@ -10,6 +10,6 @@ namespace BLL.Interfaces
 {
     public interface ISubscriptionService
     {
-        public SubscriptionLevel GetSubscriptionLevel(User u);
+        public Task<SubscriptionLevel> GetSubscriptionLevelAsync(User u);
     }
 }
