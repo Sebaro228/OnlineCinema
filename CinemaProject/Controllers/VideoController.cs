@@ -100,7 +100,7 @@ namespace CinemaProject.Controllers
             if (u is null)
                 return Unauthorized();
 
-            if (_subscriptionService.GetSubscriptionLevel(u) < f.RequiredSubscription)
+            if (await _subscriptionService.GetSubscriptionLevelAsync(u) < f.RequiredSubscription)
                 return BadRequest($"Your subscription level is too low. Required: {f.RequiredSubscription}");
 
             if (string.IsNullOrEmpty(f.VideoExtension))
@@ -123,7 +123,7 @@ namespace CinemaProject.Controllers
             if (u is null)
                 return Unauthorized();
 
-            if (_subscriptionService.GetSubscriptionLevel(u) < f.RequiredSubscription)
+            if (await _subscriptionService.GetSubscriptionLevelAsync(u) < f.RequiredSubscription)
                 return Forbid($"Your subscription level is to low. Required: {f.RequiredSubscription}");
 
             if (string.IsNullOrEmpty(f.VideoExtension))
