@@ -28,8 +28,8 @@ namespace BLL.Services
             var options = new SessionCreateOptions
             {
                 Mode = "subscription",
-                SuccessUrl = "https://cinema-frontend-black.vercel.app",
-                CancelUrl = "https://cinema-frontend-black.vercel.app",
+                SuccessUrl = "https://cinema-frontend-black.vercel.app/subscription/success?session_id={CHECKOUT_SESSION_ID} ",
+                CancelUrl = "https://cinema-frontend-black.vercel.app/subscription/cancel",
                 ClientReferenceId = userId,
                 LineItems = new List<SessionLineItemOptions>
                 {
