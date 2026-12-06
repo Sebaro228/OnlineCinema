@@ -11,7 +11,7 @@ namespace CinemaProject.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize]
+    [Authorize]
     public class TrailerController : ControllerBase
     {
         private static readonly Dictionary<string, string[]> AllowedTrailerTypes = new()
@@ -37,7 +37,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpPost("Create")]
-        //[Authorize(Roles = "ContentManager")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> CreateTrailer(TrailerDto dto)
         {
             if (dto is null)
@@ -60,7 +60,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpPost("CreateFile")]
-        //[Authorize(Roles = "ContentManager")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> CreateTrailerFile(string trailerId, IFormFile trailer)
         {
             if (string.IsNullOrWhiteSpace(trailerId))
@@ -92,7 +92,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpDelete("Delete")]
-        //[Authorize(Roles = "ContentManager")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> DeleteTrailerData(string trailerId)
         {
             if (string.IsNullOrWhiteSpace(trailerId))
@@ -134,6 +134,21 @@ namespace CinemaProject.Controllers
             return File(await _service.GetTrailerFileAsync(trailerId), t.Mime);
         }
 
+        [HttpGet("GetUrl")]
+        public async Task<IActionResult> GetTrailerUrl(string trailerId)
+        {
+            if (string.IsNullOrWhiteSpace(trailerId))
+                return BadRequest("A trailer id can not be empty");
+
+            Trailer? t = await _service.GetTrailerDataAsync(trailerId);
+            if (t is null)
+                return NotFound("The trailer has not been found");
+            if (string.IsNullOrEmpty(t.Extension))
+                return NotFound("This trailer has no file");
+
+            return Ok(_service.GetTrailerUrl(t));
+        }
+
         [HttpGet("GetAllTrailersData")]
         public async Task<IActionResult> GetAllTrailersData(string filmId)
         {
@@ -148,7 +163,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpPut("UpdateData")]
-        //[Authorize(Roles = "ContentManager")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> UpdateTrailerData(string id, TrailerDto dto)
         {
             if (string.IsNullOrWhiteSpace(id))
@@ -186,7 +201,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpPut("UpdateFile")]
-        //[Authorize(Roles = "ContentManager")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> UpdateTrailerFile(string trailerId, IFormFile trailer)
         {
             if (string.IsNullOrWhiteSpace(trailerId))

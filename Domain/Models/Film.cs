@@ -17,7 +17,7 @@ namespace Domain.Models
         public string PosterMime { get; set; } = string.Empty;
         public string PosterBlobPath { get; set; } = string.Empty;
         public string VideoBlobPath { get; set; } = string.Empty;
-        public SubscriptionLevel SubscriptionLevel { get; set; } = SubscriptionLevel.Free;
+        public SubscriptionLevel RequiredSubscription { get; set; } = SubscriptionLevel.Free;
         public List<Trailer> Trailers { get; set; } = new();
         public List<FilmParticipation> Participations { get; set; } = new();
         [JsonIgnore]

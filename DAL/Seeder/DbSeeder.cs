@@ -1,4 +1,5 @@
-﻿using Domain.Models;
+﻿using Domain.Enums;
+using Domain.Models;
 using Domain.Roles;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -35,7 +36,12 @@ namespace DAL.Seeder
                 {
                     Email = email,
                     UserName = name,
-                    EmailConfirmed = true
+                    EmailConfirmed = true,
+                    Subscription = new Subscription()
+                    {
+                        Level = SubscriptionLevel.Pro,
+                        ExpiryDate = DateOnly.MaxValue
+                    }
                 };
                 var res = await userManager.CreateAsync(admin, password);
                 if (res.Succeeded) await userManager.AddToRoleAsync(admin, Roles.Admin);

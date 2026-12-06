@@ -17,9 +17,12 @@ namespace DAL.Interfaces
         public Task SaveTrailerFileAsync(Trailer T, Stream s);
 
         public Task<Stream> GetPosterAsync(Film f);
+        public string GetPosterUrl(Film f);
         public Task<Stream> GetVideoAsync(Film f);
+        public string GetVideoUrl(Film f, int urlExpiryMinutes);
         public Task<Trailer?> GetTrailerDataAsync(string trailerId);
         public Task<Stream> GetTrailerFileAsync(Trailer t);
+        public string GetTrailerUrl(Trailer t);
 
         public Task DeletePosterAsync(Film f);
         public Task DeleteVideoAsync(Film f);

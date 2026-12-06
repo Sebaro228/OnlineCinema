@@ -101,6 +101,7 @@ builder.Services.AddResend(options =>
 
 //builder.Services.AddScoped<IService<Film>, FilmService>();
 //builder.Services.AddScoped<IRepository<Film>, FilmRepository>();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IService<User>, UserService>();
 builder.Services.AddScoped<IRepository<RefreshToken>, RefreshTokenRepository>();
 builder.Services.AddScoped<IRepository<User>, UserRepository>();
@@ -113,8 +114,11 @@ builder.Services.AddScoped<IParticipantService, ParticipantService>();
 builder.Services.AddScoped<IFilmParticipationRepository, FilmParticipationRepository>();
 builder.Services.AddScoped<IFilmParticipationService, FilmParticipationService>();
 builder.Services.AddScoped<IFavoritesService, FavoritesService>();
+
 builder.Services.AddScoped<IRepository<Ticket>, TicketRepository>();
 builder.Services.AddScoped<IService<Ticket>, TicketService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RefreshTokenRepository>();

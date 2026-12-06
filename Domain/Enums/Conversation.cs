@@ -10,6 +10,6 @@ namespace Domain.Enums
     {
         Email,
         LiveChat,
-        AI 
+        AI
     }
 }

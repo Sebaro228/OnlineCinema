@@ -10,31 +10,28 @@ namespace CinemaProject.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class FavoritesController : ControllerBase
     {
-        private readonly UserManager<User> _userManager;
         private readonly IFilmService _filmService;
         private readonly IFavoritesService _favoritesService;
-        private readonly IService<User> _userService;
+        private readonly ICurrentUserService _currentUserService;
 
         public FavoritesController(
-            UserManager<User> userManager,
             IFilmService filmService,
             IFavoritesService favoritesService,
-            IService<User> userService
+            ICurrentUserService currentUserService
         )
         {
-            _userManager = userManager;
             _filmService = filmService;
             _favoritesService = favoritesService;
-            _userService = userService;
+            _currentUserService = currentUserService;
         }
 
-        [Authorize]
         [HttpPost("Add")]
         public async Task<IActionResult> AddFavoriteFilm(string filmId)
         {
-            User? u = await _userManager.GetUserAsync(User);
+            User? u = await _currentUserService.GetCurrentUserAsync();
             if (u is null)
                 return Unauthorized();
 
@@ -46,15 +43,10 @@ namespace CinemaProject.Controllers
             return Ok();
         }
 
-        [Authorize]
         [HttpPost("Remove")]
         public async Task<IActionResult> RemoveFavoriteFilm(string filmId)
         {
-            string? id = _userManager.GetUserId(User);
-            if (string.IsNullOrEmpty(id))
-                return Unauthorized();
-
-            User? u = await _userService.GetAsync(id);
+            User? u = await _currentUserService.GetCurrentUserAsync();
             if(u is null)
                 return Unauthorized();
 
@@ -69,15 +61,10 @@ namespace CinemaProject.Controllers
             return Ok();
         }
 
-        [Authorize]
         [HttpPost("Get")]
         public async Task<IActionResult> GetFavorites()
         {
-            string? id = _userManager.GetUserId(User);
-            if (string.IsNullOrEmpty(id))
-                return Unauthorized();
-
-            User? u = await _userService.GetAsync(id);
+            User? u = await _currentUserService.GetCurrentUserAsync();
             if(u is null)
                 return Unauthorized();
 
