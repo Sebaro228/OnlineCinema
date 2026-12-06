@@ -12,7 +12,6 @@ namespace CinemaProject.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class FilmController : ControllerBase
     {
         private readonly IFilmService _service;
@@ -25,7 +24,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpPost("Create")]
-        //[Authorize(Roles = "ContentManager")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> CreateFilm([FromBody] FilmDto dto)
         {
             if (dto is null)
@@ -79,7 +78,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpPut("Update")]
-        //[Authorize(Roles = "ContentManager")]
+        [Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> Update(string id, FilmDto dto)
         {
             if (string.IsNullOrWhiteSpace(id))

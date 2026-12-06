@@ -7,7 +7,6 @@ namespace CinemaProject.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class FilmSearchController : ControllerBase
     {
         private readonly IFilmSearchService _service;
