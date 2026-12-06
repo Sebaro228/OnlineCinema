@@ -1,4 +1,5 @@
-﻿using Domain.DTOs;
+﻿using BLL.Interfaces;
+using Domain.DTOs;
 using Microsoft.Extensions.Configuration;
 using Stripe;
 using Stripe.Checkout;
@@ -15,8 +16,8 @@ namespace BLL.Services
     {
         readonly string _webhookSecret;
         readonly UserService _userService;
-        readonly SubscriptionService _subscriptionService;
-        public PaymentService(IConfiguration configuration, UserService userService, SubscriptionService subscriptionService)
+        readonly ISubscriptionService _subscriptionService;
+        public PaymentService(IConfiguration configuration, UserService userService, ISubscriptionService subscriptionService)
         {
             _webhookSecret = configuration["Stripe:WebhookSecret"];
             _userService = userService;

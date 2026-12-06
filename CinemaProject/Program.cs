@@ -119,6 +119,7 @@ builder.Services.AddScoped<IRepository<Ticket>, TicketRepository>();
 builder.Services.AddScoped<IService<Ticket>, TicketService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+builder.Services.AddScoped<IRepository<Subscription>, SubscriptionRepository>();
 
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RefreshTokenRepository>();
@@ -127,6 +128,7 @@ builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<TicketService>();
+builder.Services.AddScoped<PaymentService>();
 builder.Services.AddTransient<EmailService>();
 
 builder.Services.AddSignalR(o => o.MaximumReceiveMessageSize = 100 * 1024 * 1024);
