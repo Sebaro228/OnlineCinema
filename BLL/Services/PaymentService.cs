@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Domain.DTOs;
+using Microsoft.Extensions.Configuration;
 using Stripe;
 using Stripe.Checkout;
 using System;
@@ -13,10 +14,12 @@ namespace BLL.Services
     {
         readonly string _webhookSecret;
         readonly UserService _userService;
-        public PaymentService(IConfiguration configuration, UserService userService)
+        readonly SubscriptionService _subscriptionService;
+        public PaymentService(IConfiguration configuration, UserService userService, SubscriptionService subscriptionService)
         {
             _webhookSecret = configuration["Stripe:WebhookSecret"];
             _userService = userService;
+            _subscriptionService = subscriptionService;
         }
         public async Task<string> CreateSubscriptionCheckoutSession(string userId, string userEmail, string priceId, string? existingStripeCustomerId = null)
         {
@@ -69,11 +72,15 @@ namespace BLL.Services
                     var session = stripeEvent.Data.Object as Session;
                     if (session != null)
                     {
+                        var request = new AddSubscriptionRequest
+                        {
+                            CustomerId = session.CustomerId,
+                            SubscriptionId = session.SubscriptionId,
+                            Level = session.Metadata["subscriptionLevel"] == "Pro" ? Domain.Enums.SubscriptionLevel.Pro : Domain.Enums.SubscriptionLevel.Standart
+                        };
                         string userId = session.ClientReferenceId;
-                        string customerId = session.CustomerId;
-                        string subscriptionId = session.SubscriptionId;
-
-                        // Зберегти customerId та subscriptionId в БД для userId та активувати доступ
+                        var user = await _userService.GetAsync(userId);
+                        await _subscriptionService.AddSubscriptionAsync(user, request);
                     }
                     break;
 
