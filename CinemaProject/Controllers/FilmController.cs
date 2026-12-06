@@ -2,6 +2,7 @@
 using BLL.Interfaces;
 using BLL.Services;
 using Domain.DTOs;
+using Domain.Enums;
 using Domain.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -24,7 +25,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpPost("Create")]
-        [Authorize(Roles = "ContentManager")]
+        //[Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> CreateFilm([FromBody] FilmDto dto)
         {
             if (dto is null)
@@ -35,6 +36,9 @@ namespace CinemaProject.Controllers
                 return BadRequest("A description can not be empty");
             if (dto.Year < 1880 || dto.Year > DateTime.Now.Year)
                 return BadRequest("A year can not be below 1880 and not above current year");
+            if (dto.RequiredSubscription < 1 ||
+                dto.RequiredSubscription > Enum.GetValues<SubscriptionLevel>().Length)
+                return BadRequest("Inapropriate subscription level");
 
             Film f = _mapper.Map<Film>(dto);
             await _service.CreateAsync(f);
@@ -75,7 +79,7 @@ namespace CinemaProject.Controllers
         }
 
         [HttpPut("Update")]
-        [Authorize(Roles = "ContentManager")]
+        //[Authorize(Roles = "ContentManager")]
         public async Task<IActionResult> Update(string id, FilmDto dto)
         {
             if (string.IsNullOrWhiteSpace(id))
@@ -89,6 +93,9 @@ namespace CinemaProject.Controllers
                 return BadRequest("A title can not be empty");
             if (!string.IsNullOrEmpty(dto.Description) && string.IsNullOrWhiteSpace(dto.Description))
                 return BadRequest("A description can not be empty");
+            if (dto.RequiredSubscription < 0 ||
+                dto.RequiredSubscription > Enum.GetValues<SubscriptionLevel>().Length)
+                return BadRequest("Inapropriate subscription level");
 
             Film? f = await _service.GetAsync(id);
             if (f is null)
@@ -104,6 +111,8 @@ namespace CinemaProject.Controllers
                 f.Title = dto.Title;
             if (!string.IsNullOrWhiteSpace(dto.Description))
                 f.Description = dto.Description;
+            if (dto.RequiredSubscription > 0)
+                f.RequiredSubscription = (SubscriptionLevel)dto.RequiredSubscription;
             
             await _service.UpdateAsync(f);
             return Ok();

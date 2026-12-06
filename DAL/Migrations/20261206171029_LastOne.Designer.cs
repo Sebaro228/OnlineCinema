@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DAL.Migrations
 {
     [DbContext(typeof(CinemaContext))]
-    [Migration("20261115121617_Tickets")]
-    partial class Tickets
+    [Migration("20261206171029_LastOne")]
+    partial class LastOne
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -38,7 +38,7 @@ namespace DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("ParticipantRole")
+                    b.Property<string>("ParticipantRoles")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
@@ -46,7 +46,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("ParticipantId");
 
-                    b.HasIndex("FilmId", "ParticipantId", "ParticipantRole")
+                    b.HasIndex("FilmId", "ParticipantId", "ParticipantRoles")
                         .IsUnique();
 
                     b.ToTable("FilmParticipation");
@@ -75,6 +75,9 @@ namespace DAL.Migrations
 
                     b.Property<double>("Rating")
                         .HasColumnType("float");
+
+                    b.Property<int>("RequiredSubscription")
+                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -177,6 +180,26 @@ namespace DAL.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("Domain.Models.Subscription", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Subscription");
                 });
 
             modelBuilder.Entity("Domain.Models.Ticket", b =>
@@ -320,6 +343,21 @@ namespace DAL.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("FilmUser", b =>
+                {
+                    b.Property<string>("FavoritedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FavoritesId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("FavoritedById", "FavoritesId");
+
+                    b.HasIndex("FavoritesId");
+
+                    b.ToTable("FilmUser");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -494,6 +532,17 @@ namespace DAL.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Models.Subscription", b =>
+                {
+                    b.HasOne("Domain.Models.User", "User")
+                        .WithOne("Subscription")
+                        .HasForeignKey("Domain.Models.Subscription", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Models.Trailer", b =>
                 {
                     b.HasOne("Domain.Models.Film", "Film")
@@ -503,6 +552,21 @@ namespace DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("Film");
+                });
+
+            modelBuilder.Entity("FilmUser", b =>
+                {
+                    b.HasOne("Domain.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("FavoritedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Models.Film", null)
+                        .WithMany()
+                        .HasForeignKey("FavoritesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -571,6 +635,11 @@ namespace DAL.Migrations
             modelBuilder.Entity("Domain.Models.Ticket", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("Domain.Models.User", b =>
+                {
+                    b.Navigation("Subscription");
                 });
 #pragma warning restore 612, 618
         }
