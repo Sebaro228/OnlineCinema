@@ -29,7 +29,8 @@ namespace CinemaProject.Controllers
             var signature = Request.Headers["Stripe-Signature"];
             try
             {
-                await _paymentService.HandleWebhookAsync(json, signature!);
+                var result = await _paymentService.HandleWebhookAsync(json, signature!);
+                if (result != null) return BadRequest(result);
                 return Ok();
             }
             catch (StripeException)

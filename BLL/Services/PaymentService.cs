@@ -4,6 +4,7 @@ using Stripe;
 using Stripe.Checkout;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -58,7 +59,7 @@ namespace BLL.Services
 
             return session.Url;
         }
-        public async Task HandleWebhookAsync(string jsonPayload, string stripeSignatureHeader)
+        public async Task<string?> HandleWebhookAsync(string jsonPayload, string stripeSignatureHeader)
         {
             Event stripeEvent = EventUtility.ConstructEvent(
                 jsonPayload,
@@ -89,26 +90,28 @@ namespace BLL.Services
                     var subId = invoice?.Parent?.SubscriptionDetails?.SubscriptionId;
                     if (invoice != null && subId != null)
                     {
-                        // Знайти користувача за invoice.CustomerId і продовжити термін дії підписки
+                        var users = await _userService.GetAllAsync();
+                        var user = users.FirstOrDefault(u => u.StripeCustomerId == invoice.CustomerId);
+                        if (user != null) await _subscriptionService.ExtendSubscriptionAsync(user);
                     }
                     break;
 
                 case EventTypes.InvoicePaymentFailed:
                     var failedInvoice = stripeEvent.Data.Object as Invoice;
-                    if (failedInvoice != null)
-                    {
-                        // Позначити підписку як проблемну (PastDue) та надіслати лист користувачу
-                    }
+                    if (failedInvoice != null) return "Payment failed, please try again later";
                     break;
 
                 case EventTypes.CustomerSubscriptionDeleted:
                     var subscription = stripeEvent.Data.Object as Subscription;
                     if (subscription != null)
                     {
-                        // Знайти користувача за subscription.CustomerId і забрати платний доступ
+                        var users = await _userService.GetAllAsync();
+                        var user = users.FirstOrDefault(u => u.StripeCustomerId == subscription.CustomerId);
+                        if (user != null) await _subscriptionService.RemoveSubscriptionAsync(user);
                     }
                     break;
             }
+            return null;
         }
     }
 }
