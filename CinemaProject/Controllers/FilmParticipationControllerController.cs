@@ -11,7 +11,6 @@ namespace CinemaProject.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
     public class FilmParticipationControllerController : ControllerBase
     {
         private readonly IFilmParticipationService _participationService;
