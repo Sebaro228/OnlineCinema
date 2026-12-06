@@ -15,11 +15,14 @@ namespace BLL.Services
     public class PaymentService
     {
         readonly string _webhookSecret;
+        readonly StripeClient _stripeClient;
         readonly UserService _userService;
         readonly ISubscriptionService _subscriptionService;
         public PaymentService(IConfiguration configuration, UserService userService, ISubscriptionService subscriptionService)
         {
             _webhookSecret = configuration["Stripe:WebhookSecret"];
+            var secretKey = configuration["Stripe:SecretKey"];
+            _stripeClient = new StripeClient(secretKey);
             _userService = userService;
             _subscriptionService = subscriptionService;
         }
@@ -43,7 +46,7 @@ namespace BLL.Services
             if (!string.IsNullOrEmpty(existingStripeCustomerId)) options.Customer = existingStripeCustomerId;
             else options.CustomerEmail = userEmail;
 
-            var service = new SessionService();
+            var service = new SessionService(_stripeClient);
             Session session = await service.CreateAsync(options);
             return session.Url;
         }
@@ -55,7 +58,7 @@ namespace BLL.Services
                 ReturnUrl = "https://cinema-frontend-black.vercel.app"
             };
 
-            var service = new Stripe.BillingPortal.SessionService();
+            var service = new Stripe.BillingPortal.SessionService(_stripeClient);
             var session = await service.CreateAsync(options);
 
             return session.Url;
