@@ -46,7 +46,7 @@ namespace CinemaProject.Controllers
             if (level == SubscriptionLevel.Free) return Ok("Free subscription by default");
             var priceId = level switch
             {
-                SubscriptionLevel.Standart => _configuration["Stripe:Plans:Standard"],
+                SubscriptionLevel.Standart => _configuration["Stripe:Plans:Standart"],
                 SubscriptionLevel.Pro => _configuration["Stripe:Plans:Pro"]
             };
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
