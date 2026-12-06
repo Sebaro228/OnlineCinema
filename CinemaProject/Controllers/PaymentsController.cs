@@ -52,7 +52,7 @@ namespace CinemaProject.Controllers
             };
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var user = await _userService.GetAsync(userId);
-            var sessionUrl = await _paymentService.CreateSubscriptionCheckoutSession(userId, user.Email, priceId, user.StripeCustomerId);
+            var sessionUrl = await _paymentService.CreateSubscriptionCheckoutSession(userId, user.Email, priceId, level, user.StripeCustomerId);
             return Ok(sessionUrl);
         }
         [HttpPost("createCustomerPortalSession")]

@@ -9,7 +9,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
+using Domain.Enums;
 namespace BLL.Services
 {
     public class PaymentService
@@ -26,14 +26,18 @@ namespace BLL.Services
             _userService = userService;
             _subscriptionService = subscriptionService;
         }
-        public async Task<string> CreateSubscriptionCheckoutSession(string userId, string userEmail, string priceId, string? existingStripeCustomerId = null)
+        public async Task<string> CreateSubscriptionCheckoutSession(string userId, string userEmail, string priceId, SubscriptionLevel level, string? existingStripeCustomerId = null)
         {
             var options = new SessionCreateOptions
             {
                 Mode = "subscription",
-                SuccessUrl = "https://cinema-frontend-black.vercel.app/subscription/success?session_id={CHECKOUT_SESSION_ID} ",
+                SuccessUrl = "https://cinema-frontend-black.vercel.app/subscription/success?session_id={CHECKOUT_SESSION_ID}",
                 CancelUrl = "https://cinema-frontend-black.vercel.app/subscription/cancel",
                 ClientReferenceId = userId,
+                Metadata = new Dictionary<string, string>
+                {
+                    { "subscriptionLevel", level.ToString() }
+                },
                 LineItems = new List<SessionLineItemOptions>
                 {
                     new SessionLineItemOptions
@@ -77,11 +81,17 @@ namespace BLL.Services
                     var session = stripeEvent.Data.Object as Session;
                     if (session != null)
                     {
+                        var level = session.Metadata != null &&
+                                    session.Metadata.TryGetValue("subscriptionLevel", out var levelStr) &&
+                                    levelStr == "Pro"
+                            ? Domain.Enums.SubscriptionLevel.Pro
+                            : Domain.Enums.SubscriptionLevel.Standart;
+
                         var request = new AddSubscriptionRequest
                         {
                             CustomerId = session.CustomerId,
                             SubscriptionId = session.SubscriptionId,
-                            Level = session.Metadata["subscriptionLevel"] == "Pro" ? Domain.Enums.SubscriptionLevel.Pro : Domain.Enums.SubscriptionLevel.Standart
+                            Level = level
                         };
                         string userId = session.ClientReferenceId;
                         var user = await _userService.GetAsync(userId);
