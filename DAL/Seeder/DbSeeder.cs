@@ -44,7 +44,11 @@ namespace DAL.Seeder
                     }
                 };
                 var res = await userManager.CreateAsync(admin, password);
-                if (res.Succeeded) await userManager.AddToRoleAsync(admin, Roles.Admin);
+                if (res.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(admin, Roles.Admin);
+                    await userManager.AddToRoleAsync(admin, Roles.ContentManager);
+                }
             }
         }
     }

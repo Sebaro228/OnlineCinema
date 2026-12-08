@@ -23,7 +23,11 @@ namespace BLL.Services
             if (!string.IsNullOrWhiteSpace(filters.Title))
             {
                 string title = filters.Title.Trim();
-                query = query.Where(f => f.Title == title);
+                query = query.Where(f =>
+                    CinemaContext.GetTitleSimilarity(
+                        EF.Functions.Collate(f.Title, "Latin1_General_100_CI_AS"),
+                        EF.Functions.Collate(title, "Latin1_General_100_CI_AS")
+                    ) >= 80);
             }
 
             if (!string.IsNullOrWhiteSpace(filters.Description))

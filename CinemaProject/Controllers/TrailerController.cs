@@ -196,7 +196,7 @@ namespace CinemaProject.Controllers
             if(dto.Date != default && dto.Date < DateOnly.FromDateTime(DateTime.UtcNow))
                 t.Date = dto.Date;
             await _service.UpdateTrailerDataAsync(t);
-            return Ok();
+            return Ok(t);
         }
 
         [HttpPut("UpdateFile")]

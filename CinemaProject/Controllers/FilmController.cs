@@ -114,7 +114,7 @@ namespace CinemaProject.Controllers
                 f.RequiredSubscription = (SubscriptionLevel)dto.RequiredSubscription;
             
             await _service.UpdateAsync(f);
-            return Ok();
+            return Ok(f);
         }
     }
 }

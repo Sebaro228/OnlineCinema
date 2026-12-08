@@ -25,6 +25,7 @@ namespace DAL.Context
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         
 
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -60,6 +61,13 @@ namespace DAL.Context
                 .WithOne(s => s.User)
                 .HasForeignKey<Subscription>(s => s.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.HasDbFunction( typeof(CinemaContext).GetMethod(nameof(GetTitleSimilarity))! )
+            .HasName("JARO_WINKLER_SIMILARITY")
+            .IsBuiltIn();
         }
+
+        public static int GetTitleSimilarity(string first, string second)
+            => throw new NotSupportedException();
     }
 }

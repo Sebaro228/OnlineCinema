@@ -92,7 +92,9 @@ namespace CinemaProject.Controllers
             if (dto.Age != 0)
                 p.Age = dto.Age;
 
-            return Ok();
+            await _service.UpdateAsync(p);
+
+            return Ok(p);
         }
     }
 }
