@@ -1,4 +1,5 @@
-﻿﻿using Domain.Models;
+﻿using Domain.Enums;
+using Domain.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -18,7 +19,7 @@ namespace BLL.Services
         public async Task<string> GetJwt(User user)
         {
             var key = configuration["Jwt:Key"];
-            var issuer = configuration["Jwt:Issuer "];
+            var issuer = configuration["Jwt:Issuer"];
             var audience = configuration["Jwt:Audience"];
             var exp = int.Parse(configuration["Jwt:ExpireMinutes"]);
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
@@ -29,7 +30,9 @@ namespace BLL.Services
                 new Claim(ClaimTypes.NameIdentifier, user.Id),
                 new Claim(ClaimTypes.Name, user.UserName),
                 new Claim(ClaimTypes.Email, user.Email),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim("subscription", (user.Subscription?.Level ?? SubscriptionLevel.Free).ToString()),
+                new Claim("expiryDate", (user.Subscription?.ExpiryDate ?? DateOnly.MaxValue).ToString())
             };
             claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
             var token = new JwtSecurityToken(

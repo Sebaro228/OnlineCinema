@@ -11,7 +11,8 @@ namespace Domain.Models
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
         public SubscriptionLevel Level { get; set; } = SubscriptionLevel.Free;
-        public DateOnly ExpiryDate;
+        public DateOnly ExpiryDate { get; set; }
+
         public string UserId = string.Empty;
         public User User = null!;
     }

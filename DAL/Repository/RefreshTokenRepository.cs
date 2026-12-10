@@ -19,7 +19,8 @@ namespace DAL.Repository
 
         public async Task<RefreshToken> GetRefreshAsync(string token)
         {
-            return await _dbSet.Include(x => x.User).FirstOrDefaultAsync(x => x.Token == token);
+            return await _dbSet.Include(x => x.User)
+                .ThenInclude(u => u.Subscription).FirstOrDefaultAsync(x => x.Token == token);
         }
 
         public async Task RevokeAllAsync(string id)
