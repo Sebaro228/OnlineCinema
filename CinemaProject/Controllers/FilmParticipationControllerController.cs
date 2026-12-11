@@ -138,7 +138,7 @@ namespace CinemaProject.Controllers
                 par.ParticipantRoles = dto.ParticipantRoles;
 
             await _participationService.UpdateAsync(par);
-            return Ok();
+            return Ok(par);
         }
     }
 }

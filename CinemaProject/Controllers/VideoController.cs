@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using static System.Net.WebRequestMethods;
 
 namespace CinemaProject.Controllers
 {
@@ -25,18 +26,18 @@ namespace CinemaProject.Controllers
         };
 
         private readonly IFilmService _service;
-        private readonly ICurrentUserService _currentUserService;
         private readonly ISubscriptionService _subscriptionService;
-        
+        private readonly IAuthorizationService _authorizationService;
+
         public VideoController(
             IFilmService service, 
-            ICurrentUserService currentUserService,
-            ISubscriptionService subscriptionService
+            ISubscriptionService subscriptionService,
+            IAuthorizationService authorizationService
         )
         {
             _service = service;
-            _currentUserService = currentUserService;
             _subscriptionService = subscriptionService;
+            _authorizationService = authorizationService;
         }
 
         [HttpPost("Create")]
@@ -95,12 +96,8 @@ namespace CinemaProject.Controllers
             if (f is null)
                 return NotFound("A film has not been found");
 
-            User? u = await _currentUserService.GetCurrentUserAsync();
-            if (u is null)
-                return Unauthorized();
-
-            if (await _subscriptionService.GetSubscriptionLevelAsync(u) < f.RequiredSubscription)
-                return BadRequest($"Your subscription level is too low. Required: {f.RequiredSubscription}");
+            var result = await _authorizationService.AuthorizeAsync(
+                User, f, "AllowVideo");
 
             if (string.IsNullOrEmpty(f.VideoExtension))
                 return NotFound("A film has no video");
@@ -118,12 +115,11 @@ namespace CinemaProject.Controllers
             if (f is null)
                 return NotFound("A film has not been found");
 
-            User? u = await _currentUserService.GetCurrentUserAsync();
-            if (u is null)
-                return Unauthorized();
+            var result = await _authorizationService.AuthorizeAsync(
+                User, f, "AllowVideo");
 
-            if (await _subscriptionService.GetSubscriptionLevelAsync(u) < f.RequiredSubscription)
-                return Forbid($"Your subscription level is to low. Required: {f.RequiredSubscription}");
+            if (!result.Succeeded)
+                return Forbid();
 
             if (string.IsNullOrEmpty(f.VideoExtension))
                 return NotFound("A film has no video");

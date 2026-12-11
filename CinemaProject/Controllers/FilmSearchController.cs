@@ -29,9 +29,13 @@ namespace CinemaProject.Controllers
             if (filters.Description is not null && string.IsNullOrWhiteSpace(filters.Description))
                 return BadRequest("Description cannot contain only whitespace.");
 
-            if (filters.Year.HasValue &&
-                (filters.Year.Value < 1880 || filters.Year.Value > DateTime.UtcNow.Year))
-                return BadRequest("Year must be between 1880 and the current year.");
+            if (filters. YearFrom.HasValue &&
+                (filters.YearFrom.Value < 1880 || filters.YearFrom.Value > DateTime.UtcNow.Year))
+                return BadRequest("YearFrom must be between 1880 and the current year.");
+
+            if (filters.YearTo.HasValue &&
+                (filters.YearTo.Value < 1880 || filters.YearTo.Value > DateTime.UtcNow.Year))
+                return BadRequest("YearTo must be between 1880 and the current year.");
 
             if (filters.Page < 1)
                 return BadRequest("Page must be greater than zero.");

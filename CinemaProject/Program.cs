@@ -9,7 +9,10 @@ using DAL.Interfaces;
 using DAL.Repository;
 using DAL.Seeder;
 using Domain.Models;
+using Domain.Policies.Handlers;
+using Domain.Policies.Requirements;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
@@ -99,6 +102,8 @@ builder.Services.AddResend(options =>
     options.ApiToken = emailKey;
 });
 
+builder.Services.AddSingleton<IAuthorizationHandler, AllowVideoHandler>();
+
 //builder.Services.AddScoped<IService<Film>, FilmService>();
 //builder.Services.AddScoped<IRepository<Film>, FilmRepository>();
 builder.Services.AddHttpContextAccessor();
@@ -169,7 +174,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AllowVideo", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.AddRequirements(new AllowVideoRequirement());
+    });
+});
 
 var app = builder.Build();
 

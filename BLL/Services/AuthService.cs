@@ -8,6 +8,7 @@ using Domain.Models;
 using Domain.Roles;
 using Google.Apis.Auth;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Org.BouncyCastle.Crypto.Agreement.JPake;
 using Org.BouncyCastle.Crypto.Generators;
@@ -21,15 +22,22 @@ namespace BLL.Services
 {
     public class AuthService(JwtService service, RefreshTokenRepository refreshTokenRepository, UserManager<User> userManager, SignInManager<User> signInManager, EmailService emailService, IMapper mapper, IConfiguration configuration)
     {
+
+        // !!!
         public async Task<(bool success, string message, AuthResponse? response)> LoginAsync(LoginRequest login)
         {
-            var user = await userManager.FindByNameAsync(login.UserName);
+            var user = await userManager.Users
+                .Include(u => u.Subscription)
+                .FirstOrDefaultAsync(u =>
+                    u.NormalizedUserName == userManager.NormalizeName(login.UserName));
             if (user == null) return (false, "User not found", null);
             var res = await signInManager.PasswordSignInAsync(user, login.Password, login.RememberMe, false);
             if (!res.Succeeded) return (false, "Invalid password", null);
             var responce = await GetAuthResponceAsync(user, login.RememberMe);
             return (true, "Success", responce);
         }
+
+        // !!!
         public async Task<(bool success, string message, AuthResponse? response)> GoogleAuth(ProviderAuthRequest request)
         {
             GoogleJsonWebSignature.Payload payload;
@@ -45,7 +53,10 @@ namespace BLL.Services
             {
                 return (false, $"Invalid Google token : {ex.Message}", null);
             }
-            var user = await userManager.FindByEmailAsync(payload.Email);
+            var user = await userManager.Users
+                .Include(u => u.Subscription)
+                .FirstOrDefaultAsync(u =>
+                    u.NormalizedEmail == userManager.NormalizeEmail(payload.Email));
             if (user == null)
             {
                 user = new User
@@ -76,6 +87,8 @@ namespace BLL.Services
             await signInManager.SignOutAsync();
             return (true, "Success");
         }
+
+        // !!!
         public async Task<(bool success, string message, AuthResponse? response)> RefreshTokenAsync(string token)
         {
             var refreshTokenEntity = await refreshTokenRepository.GetRefreshAsync(token);
@@ -165,9 +178,14 @@ namespace BLL.Services
             var user = await userManager.FindByIdAsync(id);
             return await userManager.GenerateEmailConfirmationTokenAsync(user);
         }
+
+        // !!!
         public async Task<(bool success, string error, AuthResponse? authResponse)> ConfirmEmailAsync(string email, string token)
         {
-            var user = await userManager.FindByEmailAsync(email);
+            var user = await userManager.Users
+                .Include(u => u.Subscription)
+                .FirstOrDefaultAsync(u =>
+                    u.NormalizedEmail == userManager.NormalizeEmail(email));
             if (user == null) return (false, "User not found", null);
             var res = await userManager.ConfirmEmailAsync(user, token);
             if (!res.Succeeded && token.Contains(' '))

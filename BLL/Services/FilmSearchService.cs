@@ -1,8 +1,10 @@
 using BLL.Interfaces;
 using DAL.Context;
 using Domain.DTOs;
+using Domain.Enums;
 using Domain.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace BLL.Services
 {
@@ -15,15 +17,56 @@ namespace BLL.Services
             _context = context;
         }
 
-        public async Task<FilmSearchResultDto> SearchAsync(
-            FilmSearchDto filters, CancellationToken cancellationToken = default)
-        {
-            IQueryable<Film> query = _context.Films.AsNoTracking();
 
+
+
+        private IOrderedQueryable<Film> Sort<TKey>(
+            IQueryable<Film> query,
+            Expression<Func<Film, TKey>> selector,
+            SortDirection direction
+        )
+        {
+            if (direction == SortDirection.Ascending)
+                return query.OrderBy(selector).ThenBy(f => f.Id);
+            return query.OrderByDescending(selector).ThenBy(f => f.Id);
+        }
+
+        private IOrderedQueryable<Film> ApplySorting(
+            IQueryable<Film> query, 
+            SortDirection direction, 
+            FilmSortBy sortBy
+        )
+        {
+            switch (sortBy)
+            {
+                case FilmSortBy.Title:
+                    return Sort(query, f => f.Title, direction);
+                case FilmSortBy.Description:
+                    return Sort(query, f => f.Description, direction);
+                case FilmSortBy.Year:
+                    return Sort(query, f => f.Year, direction);
+                case FilmSortBy.Rating:
+                    return Sort(query, f => f.Rating, direction);
+                default:
+                    return query.OrderByDescending(f => f.Year)
+                        .ThenBy(f => f.Title)
+                        .ThenBy(f => f.Id);
+            }
+        }
+
+
+
+        private IQueryable<Film> ApplyFilters(IQueryable<Film> query,
+            FilmSearchDto filters)
+        {
             if (!string.IsNullOrWhiteSpace(filters.Title))
             {
                 string title = filters.Title.Trim();
-                query = query.Where(f => f.Title == title);
+                query = query.Where(f =>
+                    CinemaContext.GetTitleSimilarity(
+                        EF.Functions.Collate(f.Title, "Latin1_General_100_CI_AS"),
+                        EF.Functions.Collate(title, "Latin1_General_100_CI_AS")
+                    ) >= 80);
             }
 
             if (!string.IsNullOrWhiteSpace(filters.Description))
@@ -32,23 +75,49 @@ namespace BLL.Services
                 query = query.Where(f => f.Description.Contains(description));
             }
 
-            if (filters.Year.HasValue)
+            if (filters.YearFrom.HasValue)
             {
-                int year = filters.Year.Value;
-                query = query.Where(f => f.Year == year);
+                int year = filters.YearFrom.Value;
+                query = query.Where(f => f.Year >= year);
             }
+
+            if (filters.YearTo.HasValue)
+            {
+                int year = filters.YearTo.Value;
+                query = query.Where(f => f.Year <= year);
+            }
+
+            if (filters.MinRating.HasValue)
+            {
+                double rating = filters.MinRating.Value;
+                query = query.Where(f => f.Rating >= rating);
+            }
+
+            return query;
+        }
+
+
+
+        public async Task<FilmSearchResultDto> SearchAsync(
+            FilmSearchDto filters, 
+            CancellationToken cancellationToken = default)
+        {
+            IQueryable<Film> query = _context.Films.AsNoTracking();
+
+            query = ApplyFilters(query, filters);
 
             int totalCount = await query.CountAsync(cancellationToken);
 
+            query = ApplySorting(query, filters.Direction, filters.SortBy);
+
             List<Film> items = await query
-                .OrderByDescending(f => f.Year)
-                .ThenBy(f => f.Title)
-                .ThenBy(f => f.Id)
                 .Skip((filters.Page - 1) * filters.PageSize)
                 .Take(filters.PageSize)
+
                 .Include(f => f.Trailers)
                 .Include(f => f.Participations)
-                    .ThenInclude(p => p.Participant)
+                                .ThenInclude(p => p.Participant)
+
                 .AsSplitQuery()
                 .ToListAsync(cancellationToken);
 
