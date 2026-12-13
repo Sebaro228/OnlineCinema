@@ -33,7 +33,7 @@ namespace CinemaProject.Controllers
             try
             {
                 var result = await _paymentService.HandleWebhookAsync(json, signature!);
-                if (result != null) return BadRequest(result);
+                if (result != null) return Ok(result);
                 return Ok();
             }
             catch (StripeException)
