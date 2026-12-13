@@ -29,7 +29,7 @@ namespace BLL.Services
         public async Task<string> CreateSubscriptionCheckoutSession(string userId, string userEmail, string priceId, SubscriptionLevel level, string? existingStripeCustomerId = null)
         {
             var user = await _userService.GetAsync(userId);
-            if (user?.Subscription?.Level == level) return "You already have this subscription";
+            if (user?.Subscription?.Level >= level) return "You already have this subscription or higher";
             var options = new SessionCreateOptions
             {
                 Mode = "subscription",
