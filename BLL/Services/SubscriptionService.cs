@@ -38,6 +38,7 @@ namespace BLL.Services
             };
             await _userManager.UpdateAsync(u);
             await _repository.CreateAsync(subscription);
+            await _repository.SaveChangeAsync();
             return subscription;
         }
         public async Task<(bool success, string error)> ExtendSubscriptionAsync(User u)
