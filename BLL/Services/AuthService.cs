@@ -29,7 +29,8 @@ namespace BLL.Services
             var user = await userManager.Users
                 .Include(u => u.Subscription)
                 .FirstOrDefaultAsync(u =>
-                    u.NormalizedUserName == userManager.NormalizeName(login.UserName));
+                    u.NormalizedUserName == userManager.NormalizeName(login.EmailOrUserName) || 
+                    u.NormalizedEmail == userManager.NormalizeEmail(login.EmailOrUserName));
             if (user == null) return (false, "User not found", null);
             var res = await signInManager.PasswordSignInAsync(user, login.Password, login.RememberMe, false);
             if (!res.Succeeded) return (false, "Invalid password", null);
