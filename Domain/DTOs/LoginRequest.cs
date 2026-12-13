@@ -10,7 +10,7 @@ namespace Domain.DTOs
     public class LoginRequest
     {
         [Required]
-        [EmailAddress]
+        [DataType(DataType.EmailAddress)]
         public string EmailOrUserName { get; set; }
         [Required]
         [MinLength(8)]
