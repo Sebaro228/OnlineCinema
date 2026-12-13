@@ -1,6 +1,7 @@
 ﻿using DAL.Interfaces;
 using Domain.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,6 +18,16 @@ namespace BLL.Services
         {
             _userManager = userManager;
             _roleManager = roleManager;
+        }
+        public async override Task<IEnumerable<User>> GetAllAsync()
+        {
+            var users = _userManager.Users.Include(u => u.Subscription).ToList();
+            return users;   
+        }
+        public async override Task<User?> GetAsync(string id) 
+        {
+            var user = await _userManager.Users.Include(u => u.Subscription).FirstOrDefaultAsync(u => u.Id == id);
+            return user;
         }
         public async Task<(bool success, string message)> AddRole(string id, string role)
         {

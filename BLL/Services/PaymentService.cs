@@ -56,6 +56,35 @@ namespace BLL.Services
             Session session = await service.CreateAsync(options);
             return session.Url;
         }
+        public async Task<string> UpgradeSubscriptionAsync(string stripeSubscriptionId, string priceId)
+        {
+            try
+            {
+                var systemSubscriptionService = new Stripe.SubscriptionService(_stripeClient);
+                Subscription currentSubscription = await systemSubscriptionService.GetAsync(stripeSubscriptionId);
+                string currentItemId = currentSubscription.Items.Data[0].Id;
+                var updateOptions = new SubscriptionUpdateOptions
+                {
+                    Items = new List<SubscriptionItemOptions>
+                    {
+                        new SubscriptionItemOptions
+                        {
+                            Id = currentItemId,
+                            Price = priceId
+                        }
+                    },
+                    ProrationBehavior = "always_invoice"
+                };
+                await systemSubscriptionService.UpdateAsync(stripeSubscriptionId, updateOptions);
+                var user = (await _userService.GetAllAsync()).FirstOrDefault(u => u.StripeCustomerId == currentSubscription.CustomerId);
+                await _subscriptionService.UpgradeSubscriptionAsync(user);
+                return "Subscription upgraded successfully";
+            }
+            catch (StripeException ex)
+            {
+                return $"{ex.Message}";
+            }
+        }
         public async Task<string> CreateCustomerPortalSessionAsync(string stripeCustomerId)
         {
             var options = new Stripe.BillingPortal.SessionCreateOptions

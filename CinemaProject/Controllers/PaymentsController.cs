@@ -44,7 +44,6 @@ namespace CinemaProject.Controllers
         [HttpPost("createSession")]
         public async Task<IActionResult> CreateSession(SubscriptionLevel level)
         {
-            if (level == SubscriptionLevel.Free) return Ok("Free subscription by default");
             var priceId = level switch
             {
                 SubscriptionLevel.Standart => _configuration["Stripe:Plans:Standart"],
@@ -52,6 +51,11 @@ namespace CinemaProject.Controllers
             };
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var user = await _userService.GetAsync(userId);
+            if (user?.Subscription?.Level == SubscriptionLevel.Standart && level == SubscriptionLevel.Pro)
+            {
+                var result = await _paymentService.UpgradeSubscriptionAsync(user.Subscription.Id, priceId);
+                return Ok(result);
+            }
             var sessionUrl = await _paymentService.CreateSubscriptionCheckoutSession(userId, user.Email, priceId, level, user.StripeCustomerId);
             return Ok(sessionUrl);
         }

@@ -63,6 +63,7 @@ namespace BLL.Services
             if (u.Subscription.Level == SubscriptionLevel.Pro) return (false, "User already has the highest subscription level");
             u.Subscription.Level = SubscriptionLevel.Pro;
             _repository.Update(u.Subscription);
+            await _repository.SaveChangeAsync();
             await _userManager.UpdateAsync(u);
             return (true, string.Empty);
         }
@@ -72,6 +73,7 @@ namespace BLL.Services
             if (u.Subscription.Level == SubscriptionLevel.Standart) return (false, "User already has the lowest subscription level");
             u.Subscription.Level = SubscriptionLevel.Standart;
             _repository.Update(u.Subscription);
+            await _repository.SaveChangeAsync();
             await _userManager.UpdateAsync(u);
             return (true, string.Empty);
         }
