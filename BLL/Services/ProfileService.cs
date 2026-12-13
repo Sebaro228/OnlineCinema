@@ -3,6 +3,7 @@ using DAL.Repository;
 using Domain.DTOs;
 using Domain.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,7 +16,7 @@ namespace BLL.Services
     {
         public async Task<UserDto> GetProfileAsync(string id)
         {
-            var user = await manager.FindByIdAsync(id);
+            var user = manager.Users.Include(u => u.Subscription).FirstOrDefault(u => u.Id == id);
             if (user == null) throw new Exception("User not found");
             var userDto = mapper.Map<UserDto>(user);
             userDto.Roles = (await manager.GetRolesAsync(user)).ToList();
@@ -23,7 +24,7 @@ namespace BLL.Services
         }
         public async Task UpdateProfileAsync(string id, UpdateProfile updateProfileDTO)
         {
-            var user = await manager.FindByIdAsync(id);
+            var user = manager.Users.Include(u => u.Subscription).FirstOrDefault(u => u.Id == id);
             if (user == null) throw new Exception("User not found");
             user.UserName = updateProfileDTO.UserName;
             user.Avatar = updateProfileDTO.Avatar;
@@ -31,7 +32,7 @@ namespace BLL.Services
         }
         public async Task<(bool succes, string error)> ChangePassword(string id, ChangePassword changePasswordDTO)
         {
-            var user = await manager.FindByIdAsync(id);
+            var user = manager.Users.Include(u => u.Subscription).FirstOrDefault(u => u.Id == id);
             if (user == null) throw new Exception("User not found");
             var res = await manager.ChangePasswordAsync(user, changePasswordDTO.OldPassword, changePasswordDTO.NewPassword);
             if (res.Succeeded)
@@ -45,7 +46,7 @@ namespace BLL.Services
         }
         public async Task<(bool succes, string error)> DeleteProfile(string id, DeleteProfile deleteProfileDTO)
         {
-            var user = await manager.FindByIdAsync(id);
+            var user = manager.Users.Include(u => u.Subscription).FirstOrDefault(u => u.Id == id);
             if (user == null) throw new Exception("User not found");
             if (!await manager.CheckPasswordAsync(user, deleteProfileDTO.Password)) return (false, "Incorrect password");
             if (deleteProfileDTO.UserName != user.UserName) return (false, "Incorrect username");
