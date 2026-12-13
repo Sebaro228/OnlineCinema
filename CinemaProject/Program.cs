@@ -125,6 +125,9 @@ builder.Services.AddScoped<IService<Ticket>, TicketService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 
+builder.Services.AddScoped<IFilmTimecodeRepository, FilmTimecodeRepository>();
+builder.Services.AddScoped<IFilmTimecodeService, FilmTimecodeService>();
+
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RefreshTokenRepository>();
 builder.Services.AddScoped<AuthService>();

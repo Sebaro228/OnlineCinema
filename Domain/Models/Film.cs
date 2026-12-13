@@ -13,6 +13,9 @@ namespace Domain.Models
         public string Description { get; set; } = string.Empty;
         public int Year { get; set; }
         public double Rating { get; set; }
+        public string Genre { get; set; } = string.Empty;
+        public string Country { get; set; } = string.Empty;
+        public int Duration { get; set; } 
         public string VideoExtension { get; set; } = string.Empty;
         public string VideoMime { get; set; } = string.Empty;
         public string PosterExtension { get; set; } = string.Empty;
@@ -24,5 +27,7 @@ namespace Domain.Models
         public List<FilmParticipation> Participations { get; set; } = new();
         [JsonIgnore]
         public List<User> FavoritedBy { get; set; } = new();
+        [JsonIgnore]
+        public List<UserFilmTimecode> Timecodes { get; set; } = new();
     }
 }

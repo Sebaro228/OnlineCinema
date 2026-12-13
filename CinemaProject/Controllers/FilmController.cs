@@ -28,19 +28,38 @@ namespace CinemaProject.Controllers
         public async Task<IActionResult> CreateFilm([FromBody] FilmDto dto)
         {
             if (dto is null)
-                return BadRequest("The film data can not be null");
+                return BadRequest("The film data cannot be null");
+
             if (string.IsNullOrWhiteSpace(dto.Title))
-                return BadRequest("A title can not be empty");
+                return BadRequest("A title cannot be empty");
+
+            if (dto.Title.Length > 250)
+                return BadRequest("A title cannot exceed 250 characters");
+
             if (string.IsNullOrWhiteSpace(dto.Description))
-                return BadRequest("A description can not be empty");
-            if (dto.Year < 1880 || dto.Year > DateTime.Now.Year)
-                return BadRequest("A year can not be below 1880 and not above current year");
-            if (dto.RequiredSubscription < 1 ||
-                dto.RequiredSubscription > Enum.GetValues<SubscriptionLevel>().Length)
-                return BadRequest("Inapropriate subscription level");
+                return BadRequest("A description cannot be empty");
+
+            if (dto.Year < 1880 || dto.Year > DateTime.UtcNow.Year)
+                return BadRequest("Invalid release year");
+
+            if (!Enum.IsDefined(
+                typeof(SubscriptionLevel), dto.RequiredSubscription))
+                return BadRequest("Invalid subscription level");
+
+            if (!double.IsFinite(dto.Rating) ||
+                dto.Rating < 0 || dto.Rating > 10)
+                return BadRequest("Rating must be between 0 and 10");
+
+            if (string.IsNullOrWhiteSpace(dto.Genre))
+                return BadRequest("A genre cannot be empty");
+
+            if (string.IsNullOrWhiteSpace(dto.Country))
+                return BadRequest("A country cannot be empty");
 
             Film f = _mapper.Map<Film>(dto);
+
             await _service.CreateAsync(f);
+
             return Ok(f);
         }
 
@@ -77,43 +96,76 @@ namespace CinemaProject.Controllers
             return Ok(f);
         }
 
-        [HttpPut("Update")]
-        [Authorize(Roles = "ContentManager")]
-        public async Task<IActionResult> Update(string id, FilmDto dto)
+        public async Task<IActionResult> Update(
+            string id, [FromBody] FilmUpdateDto dto)
         {
             if (string.IsNullOrWhiteSpace(id))
-                return BadRequest("A film id can not be empty");
+                return BadRequest("A film id cannot be empty");
+
             if (dto is null)
-                return BadRequest("The film data can not be null");
-            if (string.IsNullOrWhiteSpace(dto.Title) &&
-                string.IsNullOrWhiteSpace(dto.Description) && dto.Year == 0)
-                return BadRequest("At least one field must be provided for update");
-            if (!string.IsNullOrEmpty(dto.Title) && string.IsNullOrWhiteSpace(dto.Title))
-                return BadRequest("A title can not be empty");
-            if (!string.IsNullOrEmpty(dto.Description) && string.IsNullOrWhiteSpace(dto.Description))
-                return BadRequest("A description can not be empty");
-            if (dto.RequiredSubscription < 0 ||
-                dto.RequiredSubscription > Enum.GetValues<SubscriptionLevel>().Length)
-                return BadRequest("Inapropriate subscription level");
+                return BadRequest("The film data cannot be null");
+
+            if (dto.Title is null &&
+                dto.Description is null &&
+                dto.Year is null &&
+                dto.RequiredSubscription is null &&
+                dto.Rating is null &&
+                dto.Genre is null &&
+                dto.Country is null)
+                return BadRequest("At least one field must be provided");
+
+            if (dto.Title is not null &&
+                (string.IsNullOrWhiteSpace(dto.Title) ||
+                 dto.Title.Length > 250))
+                return BadRequest("Invalid title");
+
+            if (dto.Description is not null &&
+                string.IsNullOrWhiteSpace(dto.Description))
+                return BadRequest("A description cannot be empty");
+
+            if (dto.Year.HasValue &&
+                (dto.Year.Value < 1880 ||
+                 dto.Year.Value > DateTime.UtcNow.Year))
+                return BadRequest("Invalid release year");
+
+            if (dto.RequiredSubscription.HasValue &&
+                !Enum.IsDefined(
+                    typeof(SubscriptionLevel),
+                    dto.RequiredSubscription.Value))
+                return BadRequest("Invalid subscription level");
+
+            if (dto.Rating.HasValue &&
+                (!double.IsFinite(dto.Rating.Value) ||
+                 dto.Rating.Value < 0 ||
+                 dto.Rating.Value > 10))
+                return BadRequest("Rating must be between 0 and 10");
+
+            if (dto.Genre is not null &&
+                string.IsNullOrWhiteSpace(dto.Genre))
+                return BadRequest("A genre cannot be empty");
+
+            if (dto.Country is not null &&
+                string.IsNullOrWhiteSpace(dto.Country))
+                return BadRequest("A country cannot be empty");
 
             Film? f = await _service.GetAsync(id);
+
             if (f is null)
                 return NotFound();
 
-            if (dto.Year != 0)
-            {
-                if (dto.Year < 1880 || dto.Year > DateTime.Now.Year)
-                    return BadRequest("A year can not be below 1880 and not above current year");
-                f.Year = dto.Year;
-            }
-            if (!string.IsNullOrWhiteSpace(dto.Title))
-                f.Title = dto.Title;
-            if (!string.IsNullOrWhiteSpace(dto.Description))
-                f.Description = dto.Description;
-            if (dto.RequiredSubscription > 0)
-                f.RequiredSubscription = (SubscriptionLevel)dto.RequiredSubscription;
-            
+            f.Title = dto.Title ?? f.Title;
+            f.Description = dto.Description ?? f.Description;
+            f.Year = dto.Year ?? f.Year;
+            f.Rating = dto.Rating ?? f.Rating;
+            f.Genre = dto.Genre ?? f.Genre;
+            f.Country = dto.Country ?? f.Country;
+
+            if (dto.RequiredSubscription.HasValue)
+                f.RequiredSubscription =
+                    (SubscriptionLevel)dto.RequiredSubscription.Value;
+
             await _service.UpdateAsync(f);
+
             return Ok(f);
         }
     }
