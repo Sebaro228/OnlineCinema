@@ -8,6 +8,12 @@ public class FilmSearchDto : IValidatableObject
 
     public string? Description { get; set; }
 
+    [MaxLength(250)]
+    public string? Genre { get; set; } = string.Empty;
+
+    [MaxLength(250)]
+    public string? Country { get; set; } = string.Empty;
+
     [Range(1, 9999)]
     public int? YearFrom { get; set; }
 

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace DAL.Migrations
 {
     /// <inheritdoc />
-    public partial class LastOne : Migration
+    public partial class FilmExtension : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -57,10 +57,13 @@ namespace DAL.Migrations
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Year = table.Column<int>(type: "int", nullable: false),
                     Rating = table.Column<double>(type: "float", nullable: false),
+                    Genre = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Country = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Duration = table.Column<double>(type: "float", nullable: false),
                     VideoExtension = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     VideoMime = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PosterExtension = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -241,6 +244,7 @@ namespace DAL.Migrations
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Level = table.Column<int>(type: "int", nullable: false),
+                    ExpiryDate = table.Column<DateOnly>(type: "date", nullable: false),
                     UserId = table.Column<string>(type: "nvarchar(450)", nullable: false)
                 },
                 constraints: table =>
@@ -295,6 +299,32 @@ namespace DAL.Migrations
                     table.PrimaryKey("PK_Trailers", x => x.Id);
                     table.ForeignKey(
                         name: "FK_Trailers_Films_FilmId",
+                        column: x => x.FilmId,
+                        principalTable: "Films",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserFilmTimecode",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    TimecodeSeconds = table.Column<double>(type: "float", nullable: false),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    FilmId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserFilmTimecode", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserFilmTimecode_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_UserFilmTimecode_Films_FilmId",
                         column: x => x.FilmId,
                         principalTable: "Films",
                         principalColumn: "Id",
@@ -424,6 +454,16 @@ namespace DAL.Migrations
                 name: "IX_Trailers_FilmId",
                 table: "Trailers",
                 column: "FilmId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserFilmTimecode_FilmId",
+                table: "UserFilmTimecode",
+                column: "FilmId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserFilmTimecode_UserId",
+                table: "UserFilmTimecode",
+                column: "UserId");
         }
 
         /// <inheritdoc />
@@ -461,6 +501,9 @@ namespace DAL.Migrations
 
             migrationBuilder.DropTable(
                 name: "Trailers");
+
+            migrationBuilder.DropTable(
+                name: "UserFilmTimecode");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");

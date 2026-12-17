@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DAL.Migrations
 {
     [DbContext(typeof(CinemaContext))]
-    [Migration("20261206171029_LastOne")]
-    partial class LastOne
+    [Migration("20261216203443_FilmExtension")]
+    partial class FilmExtension
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -52,12 +52,48 @@ namespace DAL.Migrations
                     b.ToTable("FilmParticipation");
                 });
 
+            modelBuilder.Entity("Domain.Linking.UserFilmTimecode", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FilmId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<double>("TimecodeSeconds")
+                        .HasColumnType("float");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FilmId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserFilmTimecode");
+                });
+
             modelBuilder.Entity("Domain.Models.Film", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("Duration")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Genre")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -81,7 +117,8 @@ namespace DAL.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("VideoBlobPath")
                         .IsRequired()
@@ -186,6 +223,9 @@ namespace DAL.Migrations
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateOnly>("ExpiryDate")
+                        .HasColumnType("date");
 
                     b.Property<int>("Level")
                         .HasColumnType("int");
@@ -512,6 +552,25 @@ namespace DAL.Migrations
                     b.Navigation("Participant");
                 });
 
+            modelBuilder.Entity("Domain.Linking.UserFilmTimecode", b =>
+                {
+                    b.HasOne("Domain.Models.Film", "Film")
+                        .WithMany("Timecodes")
+                        .HasForeignKey("FilmId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Models.User", "User")
+                        .WithMany("Timecodes")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Film");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Models.Message", b =>
                 {
                     b.HasOne("Domain.Models.Ticket", null)
@@ -624,6 +683,8 @@ namespace DAL.Migrations
                 {
                     b.Navigation("Participations");
 
+                    b.Navigation("Timecodes");
+
                     b.Navigation("Trailers");
                 });
 
@@ -640,6 +701,8 @@ namespace DAL.Migrations
             modelBuilder.Entity("Domain.Models.User", b =>
                 {
                     b.Navigation("Subscription");
+
+                    b.Navigation("Timecodes");
                 });
 #pragma warning restore 612, 618
         }

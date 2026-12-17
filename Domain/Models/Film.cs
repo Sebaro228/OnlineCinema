@@ -15,7 +15,7 @@ namespace Domain.Models
         public double Rating { get; set; }
         public string Genre { get; set; } = string.Empty;
         public string Country { get; set; } = string.Empty;
-        public int Duration { get; set; } 
+        public double Duration { get; set; } 
         public string VideoExtension { get; set; } = string.Empty;
         public string VideoMime { get; set; } = string.Empty;
         public string PosterExtension { get; set; } = string.Empty;

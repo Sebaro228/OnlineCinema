@@ -11,6 +11,8 @@ namespace Domain.Enums
         Title,
         Description,
         Year,
-        Rating
+        Rating,
+        Genre,
+        Country
     }
 }

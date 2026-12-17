@@ -17,7 +17,7 @@ namespace Domain.DTOs
         public int Year { get; set; }
         public int RequiredSubscription { get; set; }
         public double Rating { get; set; }
-         public string Genre { get; set; } = string.Empty;
+        public string Genre { get; set; } = string.Empty;
         public string Country { get; set; } = string.Empty;
     }
 }

@@ -1,5 +1,6 @@
 ﻿using BLL.Interfaces;
 using Domain.DTOs;
+using Domain.Linking;
 using Domain.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -27,32 +28,91 @@ namespace CinemaProject.Controllers
             _currentUserService = currentUserService;
         }
 
-        [HttpGet]
+        private async Task<(User?, Film?)> GetDataAsync(string filmId)
+        {
+            return (await _currentUserService.GetCurrentUserAsync(),
+                await _filmService.GetAsync(filmId));
+        }
+
+        [HttpGet("Get")]
         public async Task<IActionResult> Get(string filmId)
         {
-            Film? f = await _filmService.GetAsync(filmId);
+            var (u, f) = await GetDataAsync(filmId);
+
             if (f is null)
                 return BadRequest("A film was not found");
 
-            User? u = await _currentUserService.GetCurrentUserAsync();
             if (u is null)
                 return Forbid("Unauthorized");
 
-            return Ok(await _timecodeService.GetTimecodeAsync(f, u));
+            if (f.Timecodes.FirstOrDefault(t => string.Equals(t.UserId, u.Id)) is { } timecode)
+                return Ok(timecode.TimecodeSeconds);
+
+            return NotFound();
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Post(TimecodeDto dto)
+        [HttpPost("Create")]
+        public async Task<IActionResult> Create(TimecodeDto dto)
         {
-            Film? f = await _filmService.GetAsync(dto.FilmId);
+            var (u, f) = await GetDataAsync(dto.FilmId);
+
             if (f is null)
                 return BadRequest("A film was not found");
-            User? u = await _currentUserService.GetCurrentUserAsync();
+
             if(u is null)
                 return Forbid("Unauthorized");
 
-            await _timecodeService.SaveTimecodeAsync(f, u, dto.Seconds);
+            UserFilmTimecode t = new()
+            {
+                Film = f,
+                User = u,
+                TimecodeSeconds = dto.Seconds
+            };
+
+            await _timecodeService.CreateAsync(t);
             return Ok();
+        }
+
+        [HttpDelete("Delete")]
+        public async Task<IActionResult> Delete(string filmId)
+        {
+            var (u, f) = await GetDataAsync(filmId);
+
+            if (f is null)
+                return BadRequest("A film was not found");
+            
+            if (u is null)
+                return Forbid("Unauthorized");
+
+            if (f.Timecodes.FirstOrDefault(t => string.Equals(t.UserId, u.Id)) is { } timecode)
+            {
+                await _timecodeService.DeleteAsync(timecode);
+                return Ok();
+            }
+
+            return NotFound();
+        }
+
+        [HttpPut("Update")]
+        public async Task<IActionResult> Update(TimecodeDto dto)
+        {
+            var (u, f) = await GetDataAsync(dto.FilmId);
+
+            if (f is null)
+                return BadRequest("A film was not found");
+            
+            if (u is null)
+                return Forbid("Unauthorized");
+
+            if (f.Timecodes.FirstOrDefault(t => string.Equals(t.UserId, u.Id)) is { } timecode)
+            {
+                timecode.TimecodeSeconds = dto.Seconds;
+
+                await _timecodeService.UpdateAsync(timecode);
+                return Ok();
+            }
+
+            return NotFound();
         }
     }
 }

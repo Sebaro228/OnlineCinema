@@ -96,6 +96,7 @@ namespace CinemaProject.Controllers
             return Ok(f);
         }
 
+        [HttpPut("Update ")]
         public async Task<IActionResult> Update(
             string id, [FromBody] FilmUpdateDto dto)
         {

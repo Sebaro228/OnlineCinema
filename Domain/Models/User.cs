@@ -16,5 +16,6 @@ namespace Domain.Models
         [JsonIgnore]
         public List<Film> Favorites { get; set; } = new();
         public Subscription? Subscription { get; set; } = null;
+        public List<UserFilmTimecode> Timecodes { get; set; } = new();
     }
 }

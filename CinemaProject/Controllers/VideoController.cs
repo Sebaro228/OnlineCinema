@@ -70,7 +70,7 @@ namespace CinemaProject.Controllers
             if (!AllowedVideoTypes[mime].Any(e => string.Equals(e, ext)))
                 return BadRequest("Mime does not match the specified extension of the file");
 
-            await _service.UpdateVideoAsync(f, video.OpenReadStream(), ext, mime);
+            await _service.UpdateVideoAsync(f, video, ext, mime);
             return Created();
         }
 
@@ -98,6 +98,9 @@ namespace CinemaProject.Controllers
 
             var result = await _authorizationService.AuthorizeAsync(
                 User, f, "AllowVideo");
+
+            if (!result.Succeeded)
+                return Forbid();
 
             if (string.IsNullOrEmpty(f.VideoExtension))
                 return NotFound("A film has no video");
@@ -154,8 +157,7 @@ namespace CinemaProject.Controllers
             if (!AllowedVideoTypes[mime].Any(e => string.Equals(e, ext)))
                 return BadRequest("Mime does not match the specified extension of the file");
 
-            await _service.UpdateVideoAsync(f, video.OpenReadStream(),
-                ext, mime);
+            await _service.UpdateVideoAsync(f, video, ext, mime);
             return Ok();
         }
 
