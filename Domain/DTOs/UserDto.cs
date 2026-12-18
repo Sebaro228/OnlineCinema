@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Domain.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,6 +13,7 @@ namespace Domain.DTOs
         public string Email { get; set; }
         public string UserName { get; set; }
         public List<string> Roles { get; set; } = new();
+        public Subscription? Subscription { get; set; }
         public string? Avatar { get; set; }
     }
 }

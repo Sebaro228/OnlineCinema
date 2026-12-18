@@ -15,7 +15,6 @@ namespace DAL.Migrations
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
-#pragma warning disable 612, 618
             modelBuilder
                 .HasAnnotation("ProductVersion", "8.0.32")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
@@ -46,7 +45,7 @@ namespace DAL.Migrations
                     b.HasIndex("FilmId", "ParticipantId", "ParticipantRoles")
                         .IsUnique();
 
-                    b.ToTable("FilmParticipation");
+                    b.ToTable("FilmParticipation", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Linking.UserFilmTimecode", b =>
@@ -134,7 +133,7 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Films");
+                    b.ToTable("Films", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Models.Message", b =>
@@ -164,7 +163,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("TicketId");
 
-                    b.ToTable("Messages");
+                    b.ToTable("Messages", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Models.Participant", b =>
@@ -181,7 +180,7 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Participants");
+                    b.ToTable("Participants", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Models.RefreshToken", b =>
@@ -213,7 +212,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens");
+                    b.ToTable("RefreshTokens", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Models.Subscription", b =>
@@ -236,7 +235,7 @@ namespace DAL.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Subscription");
+                    b.ToTable("Subscription", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Models.Ticket", b =>
@@ -273,7 +272,7 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tickets");
+                    b.ToTable("Tickets", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Models.Trailer", b =>
@@ -308,7 +307,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("FilmId");
 
-                    b.ToTable("Trailers");
+                    b.ToTable("Trailers", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Models.User", b =>
@@ -362,6 +361,9 @@ namespace DAL.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("StripeCustomerId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
 
@@ -394,7 +396,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("FavoritesId");
 
-                    b.ToTable("FilmUser");
+                    b.ToTable("FilmUser", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
