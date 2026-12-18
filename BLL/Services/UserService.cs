@@ -19,6 +19,8 @@ namespace BLL.Services
             _userManager = userManager;
             _roleManager = roleManager;
         }
+
+        /*
         public async override Task<IEnumerable<User>> GetAllAsync()
         {
             var users = _userManager.Users.Include(u => u.Subscription).ToList();
@@ -29,6 +31,7 @@ namespace BLL.Services
             var user = await _userManager.Users.Include(u => u.Subscription).FirstOrDefaultAsync(u => u.Id == id);
             return user;
         }
+        */
         public async Task<(bool success, string message)> AddRole(string id, string role)
         {
             var user = await _userManager.FindByIdAsync(id);

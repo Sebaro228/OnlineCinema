@@ -28,7 +28,7 @@ namespace BLL.Interfaces
         protected Task DeleteAllTrailersAsync(Film f);
 
         public Task UpdatePosterAsync(Film f, Stream s, string newExt, string newMime);
-        public Task UpdateVideoAsync(Film f, IFormFile s, string newExt, string newMime);
+        public Task UpdateVideoAsync(Film f, Func<Stream> s, string newExt, string newMime);
         public Task UpdateTrailerDataAsync(Trailer t);
         public Task UpdateTrailerFileAsync(Trailer t, Stream s, string newExt, string newMime);
     }

@@ -202,16 +202,16 @@ namespace BLL.Services
                 () => { t.Extension = oldExt; t.Mime = oldMime; t.BlobPath = oldStoredPath; });
         }
 
-        public async Task UpdateVideoAsync(Film f, IFormFile file, string newExt, string newMime)
+        public async Task UpdateVideoAsync(Film f, Func<Stream> getStream, string newExt, string newMime)
         {
-            Stream s = file.OpenReadStream();
+            Stream s = getStream();
 
             double oldDuration = f.Duration;
             double newDuration = (await FFProbe.AnalyseAsync(s)).Duration.TotalSeconds;
             if (s.CanSeek)
                 s.Position = 0;
             else
-                s = file.OpenReadStream();
+                s = getStream();
 
             string oldPath = f.VideoBlobPath;
             string oldExt = f.VideoExtension, oldMime = f.VideoMime, oldStoredPath = f.VideoBlobPath;

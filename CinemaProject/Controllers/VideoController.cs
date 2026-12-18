@@ -70,7 +70,7 @@ namespace CinemaProject.Controllers
             if (!AllowedVideoTypes[mime].Any(e => string.Equals(e, ext)))
                 return BadRequest("Mime does not match the specified extension of the file");
 
-            await _service.UpdateVideoAsync(f, video, ext, mime);
+            await _service.UpdateVideoAsync(f, video.OpenReadStream, ext, mime);
             return Created();
         }
 
@@ -157,7 +157,7 @@ namespace CinemaProject.Controllers
             if (!AllowedVideoTypes[mime].Any(e => string.Equals(e, ext)))
                 return BadRequest("Mime does not match the specified extension of the file");
 
-            await _service.UpdateVideoAsync(f, video, ext, mime);
+            await _service.UpdateVideoAsync(f, video.OpenReadStream, ext, mime);
             return Ok();
         }
 

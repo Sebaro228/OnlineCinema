@@ -11,6 +11,7 @@ using DAL.Seeder;
 using Domain.Models;
 using Domain.Policies.Handlers;
 using Domain.Policies.Requirements;
+using FFMpegCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -78,7 +79,7 @@ builder.Services.AddSwaggerGen(options =>
 
 builder.Services.AddDbContext<CinemaContext>(opts =>
     opts.UseSqlServer(
-        builder.Configuration.GetConnectionString("CinemaDBReserve1"),
+        builder.Configuration.GetConnectionString("CinemaDb"),
         sqlOpts => sqlOpts.EnableRetryOnFailure()
     ));
 
@@ -184,6 +185,12 @@ builder.Services.AddAuthorization(options =>
         policy.RequireAuthenticatedUser();
         policy.AddRequirements(new AllowVideoRequirement());
     });
+});
+
+GlobalFFOptions.Configure(new FFOptions
+{
+    BinaryFolder = Path.Combine(
+        AppContext.BaseDirectory, "FFmpeg")
 });
 
 var app = builder.Build();
