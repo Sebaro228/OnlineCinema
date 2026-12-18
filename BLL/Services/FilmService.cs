@@ -4,6 +4,8 @@ using DAL.Interfaces;
 using DAL.Repository;
 using Domain.DTOs;
 using Domain.Models;
+using FFMpegCore;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -200,14 +202,24 @@ namespace BLL.Services
                 () => { t.Extension = oldExt; t.Mime = oldMime; t.BlobPath = oldStoredPath; });
         }
 
-        public async Task UpdateVideoAsync(Film f, Stream s, string newExt, string newMime)
+        public async Task UpdateVideoAsync(Film f, Func<Stream> getStream, string newExt, string newMime)
         {
+            Stream s = getStream();
+
+            double oldDuration = f.Duration;
+            double newDuration = (await FFProbe.AnalyseAsync(s)).Duration.TotalSeconds;
+            if (s.CanSeek)
+                s.Position = 0;
+            else
+                s = getStream();
+
             string oldPath = f.VideoBlobPath;
             string oldExt = f.VideoExtension, oldMime = f.VideoMime, oldStoredPath = f.VideoBlobPath;
             string path = $"videos/{f.Id}/{Guid.NewGuid():N}{newExt}";
+
             await ReplaceFileAsync(path, oldPath, s,
-                () => { f.VideoExtension = newExt; f.VideoMime = newMime; f.VideoBlobPath = path; },
-                () => { f.VideoExtension = oldExt; f.VideoMime = oldMime; f.VideoBlobPath = oldStoredPath; });
+                () => { f.VideoExtension = newExt; f.VideoMime = newMime; f.VideoBlobPath = path; f.Duration = newDuration; },
+                () => { f.VideoExtension = oldExt; f.VideoMime = oldMime; f.VideoBlobPath = oldStoredPath; f.Duration = oldDuration; });
         }
     }
 }

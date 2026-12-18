@@ -276,6 +276,9 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Domain.Models.User", b =>
                 {
+                    b.Property<string>("StripeCustomerId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
 

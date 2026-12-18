@@ -33,6 +33,7 @@ namespace DAL.Repository
                 .Include(f => f.FavoritedBy)
                 .Include(f => f.Participations)
                     .ThenInclude(p => p.Participant)
+                .Include(f => f.Timecodes)
                 .FirstOrDefaultAsync(f => string.Equals(f.Id, id));
 
         public override async Task<IEnumerable<Film>> GetAllAsync()
@@ -41,6 +42,7 @@ namespace DAL.Repository
                 .Include(f => f.FavoritedBy)
                 .Include(f => f.Participations)
                     .ThenInclude(p => p.Participant)
+                .Include(f => f.Timecodes)
                 .ToListAsync();
 
 

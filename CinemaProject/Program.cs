@@ -11,6 +11,7 @@ using DAL.Seeder;
 using Domain.Models;
 using Domain.Policies.Handlers;
 using Domain.Policies.Requirements;
+using FFMpegCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -126,6 +127,9 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 builder.Services.AddScoped<IRepository<Subscription>, SubscriptionRepository>();
 
+builder.Services.AddScoped<IFilmTimecodeRepository, FilmTimecodeRepository>();
+builder.Services.AddScoped<IFilmTimecodeService, FilmTimecodeService>();
+
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RefreshTokenRepository>();
 builder.Services.AddScoped<AuthService>();
@@ -181,6 +185,12 @@ builder.Services.AddAuthorization(options =>
         policy.RequireAuthenticatedUser();
         policy.AddRequirements(new AllowVideoRequirement());
     });
+});
+
+GlobalFFOptions.Configure(new FFOptions
+{
+    BinaryFolder = Path.Combine(
+        AppContext.BaseDirectory, "FFmpeg")
 });
 
 var app = builder.Build();

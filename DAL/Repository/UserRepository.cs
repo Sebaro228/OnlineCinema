@@ -17,9 +17,15 @@ namespace DAL.Repository
             => await _context.Users
                 .Include(u => u.Subscription)
                 .Include(u => u.Favorites)
+                .Include(u => u.Timecodes)
                 .FirstOrDefaultAsync(u => string.Equals(u.Id, id));
-                
 
+        public override async Task<IEnumerable<User>> GetAllAsync()
+            => await _context.Users
+                .Include(u => u.Subscription)
+                .Include(u => u.Favorites)
+                .Include(u => u.Timecodes)
+                .ToListAsync();
 
 
         public async Task<User?> GetByEmailAsync(string email) => await _dbSet.FirstOrDefaultAsync(x => x.Email == email);

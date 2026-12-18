@@ -48,6 +48,18 @@ namespace DAL.Context
                 .HasForeignKey(fp => fp.ParticipantId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<UserFilmTimecode>()
+                .HasOne(uft => uft.Film)
+                .WithMany(f => f.Timecodes)
+                .HasForeignKey(uft => uft.FilmId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<UserFilmTimecode>()
+                .HasOne(uft => uft.User)
+                .WithMany(u => u.Timecodes)
+                .HasForeignKey(uft => uft.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             modelBuilder.Entity<FilmParticipation>()
                 .HasIndex(fp => new { fp.FilmId, fp.ParticipantId, fp.ParticipantRoles })
                 .IsUnique();

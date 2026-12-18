@@ -47,6 +47,10 @@ namespace BLL.Services
                     return Sort(query, f => f.Year, direction);
                 case FilmSortBy.Rating:
                     return Sort(query, f => f.Rating, direction);
+                case FilmSortBy.Genre:
+                    return Sort(query, f => f.Genre, direction);
+                case FilmSortBy.Country:
+                    return Sort(query, f => f.Country, direction);
                 default:
                     return query.OrderByDescending(f => f.Year)
                         .ThenBy(f => f.Title)
@@ -91,6 +95,18 @@ namespace BLL.Services
             {
                 double rating = filters.MinRating.Value;
                 query = query.Where(f => f.Rating >= rating);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filters.Genre))
+            {
+                string genre = filters.Genre.Trim();
+                query = query.Where(f => string.Equals(f.Genre, genre));
+            }
+
+            if (!string.IsNullOrWhiteSpace(filters.Country))
+            {
+                string country = filters.Country.Trim();
+                query = query.Where(f => string.Equals(f.Country, country));
             }
 
             return query;
