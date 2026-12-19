@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Domain.Models
 {
-    public class Tarrif
+    public class Tariff
     {
         public string Id { get; set; }
         public string Title { get; set; }

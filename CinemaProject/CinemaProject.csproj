@@ -25,9 +25,11 @@
   </ItemGroup>
 
   <ItemGroup>
-	<None Update="FFmpeg\**\*"
-	    CopyToOutputDirectory="PreserveNewest"
-	    CopyToPublishDirectory="PreserveNewest" />
+	<None Update="FFmpeg\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="FFmpeg\" />
   </ItemGroup>
 
 </Project>
