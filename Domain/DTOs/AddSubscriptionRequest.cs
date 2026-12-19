@@ -9,7 +9,7 @@ namespace Domain.DTOs
 {
     public class AddSubscriptionRequest
     {
-        public SubscriptionLevel Level { get; set; }
+        public string Level { get; set; }
         public string CustomerId { get; set; }
         public string SubscriptionId { get; set; }
     }

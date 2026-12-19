@@ -18,23 +18,27 @@ namespace BLL.Services
     {
         readonly IRepository<Subscription> _repository;
         readonly UserManager<User> _userManager;
-        public SubscriptionService(IRepository<Subscription> repository, UserManager<User> userManager)
+        readonly TariffService _tariffService;
+        public SubscriptionService(IRepository<Subscription> repository, UserManager<User> userManager, TariffService tariffService)
         {
             _repository = repository;
             _userManager = userManager;
+            _tariffService = tariffService;
         }
-        public async Task<SubscriptionLevel> GetSubscriptionLevelAsync(User u)
-        => await Task.FromResult(u.Subscription?.Level ?? SubscriptionLevel.Free);
+        public async Task<string?> GetSubscriptionLevelAsync(User u)
+        => await Task.FromResult(u.Subscription?.Tariff.Title);
         public async Task<Subscription?> AddSubscriptionAsync(User u, AddSubscriptionRequest request)
         {
             u.StripeCustomerId = request.CustomerId;
+            var tariffs = await _tariffService.GetAllAsync();
+            var tariff = tariffs.FirstOrDefault(t => t.Title == request.Level);
             var subscription = new Subscription
             {
                 Id = request.SubscriptionId,
                 UserId = u.Id,
                 User = u,
-                Level = request.Level,
-                ExpiryDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1))
+                Tariff = tariff,
+                ExpiryDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             };
             await _userManager.UpdateAsync(u);
             await _repository.CreateAsync(subscription);
@@ -43,7 +47,7 @@ namespace BLL.Services
         }
         public async Task<(bool success, string error)> ExtendSubscriptionAsync(User u)
         {
-            if (u.Subscription == null || u.Subscription.Level == SubscriptionLevel.Free) return (false, "User does not have an active subscription");
+            if (u.Subscription == null || u.Subscription.Tariff.Title == "Free") return (false, "User does not have an active subscription");
             u.Subscription.ExpiryDate = u.Subscription.ExpiryDate.AddMonths(1);
             _repository.Update(u.Subscription);
             await _userManager.UpdateAsync(u);
@@ -51,7 +55,7 @@ namespace BLL.Services
         }
         public async Task<(bool success, string error)> RemoveSubscriptionAsync(User u)
         {
-            if (u.Subscription == null || u.Subscription.Level == SubscriptionLevel.Free) return (false, "User does not have an active subscription");
+            if (u.Subscription == null || u.Subscription.Tariff.Title == "Free") return (false, "User does not have an active subscription");
             await _repository.DeleteAsync(u.Subscription);
             u.Subscription = null;
             await _userManager.UpdateAsync(u);
@@ -59,9 +63,9 @@ namespace BLL.Services
         }
         public async Task<(bool success, string error)> UpgradeSubscriptionAsync(User u)
         {
-            if (u.Subscription == null || u.Subscription.Level == SubscriptionLevel.Free) return (false, "User does not have an active subscription");
-            if (u.Subscription.Level == SubscriptionLevel.Pro) return (false, "User already has the highest subscription level");
-            u.Subscription.Level = SubscriptionLevel.Pro;
+            if (u.Subscription == null || u.Subscription.Tariff.Title == "Free") return (false, "User does not have an active subscription");
+            if (u.Subscription.Tariff.Title == "Pro") return (false, "User already has the highest subscription level");
+            u.Subscription.Tariff.Title = "Pro";
             _repository.Update(u.Subscription);
             await _repository.SaveChangeAsync();
             await _userManager.UpdateAsync(u);
@@ -69,9 +73,9 @@ namespace BLL.Services
         }
         public async Task<(bool success, string error)> DowngradeSubscriptionAsync(User u)
         {
-            if (u.Subscription == null || u.Subscription.Level == SubscriptionLevel.Free) return (false, "User does not have an active subscription");
-            if (u.Subscription.Level == SubscriptionLevel.Standart) return (false, "User already has the lowest subscription level");
-            u.Subscription.Level = SubscriptionLevel.Standart;
+            if (u.Subscription == null || u.Subscription.Tariff.Title == "Free") return (false, "User does not have an active subscription");
+            if (u.Subscription.Tariff.Title == "Standart") return (false, "User already has the lowest subscription level");
+            u.Subscription.Tariff.Title = "Standart";
             _repository.Update(u.Subscription);
             await _repository.SaveChangeAsync();
             await _userManager.UpdateAsync(u);

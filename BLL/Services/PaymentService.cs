@@ -26,10 +26,10 @@ namespace BLL.Services
             _userService = userService;
             _subscriptionService = subscriptionService;
         }
-        public async Task<string> CreateSubscriptionCheckoutSession(string userId, string userEmail, string priceId, SubscriptionLevel level, string? existingStripeCustomerId = null)
+        public async Task<string> CreateSubscriptionCheckoutSession(string userId, string userEmail, string priceId, string level, string? existingStripeCustomerId = null)
         {
             var user = await _userService.GetAsync(userId);
-            if (user?.Subscription?.Level >= level) return "You already have this subscription or higher";
+            if (user?.Subscription?.Tariff.Title == level) return "You already have this subscription or higher";
             var options = new SessionCreateOptions
             {
                 Mode = "subscription",
@@ -38,7 +38,7 @@ namespace BLL.Services
                 ClientReferenceId = userId,
                 Metadata = new Dictionary<string, string>
                 {
-                    { "subscriptionLevel", level.ToString() }
+                    { "subscriptionLevel", level }
                 },
                 LineItems = new List<SessionLineItemOptions>
                 {
@@ -115,8 +115,8 @@ namespace BLL.Services
                         var level = session.Metadata != null &&
                                     session.Metadata.TryGetValue("subscriptionLevel", out var levelStr) &&
                                     levelStr == "Pro"
-                            ? Domain.Enums.SubscriptionLevel.Pro
-                            : Domain.Enums.SubscriptionLevel.Standart;
+                            ? "Pro"
+                            : "Standart";
 
                         var request = new AddSubscriptionRequest
                         {

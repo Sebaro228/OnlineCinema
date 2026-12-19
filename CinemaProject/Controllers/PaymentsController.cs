@@ -42,16 +42,12 @@ namespace CinemaProject.Controllers
             }
         }
         [HttpPost("createSession")]
-        public async Task<IActionResult> CreateSession(SubscriptionLevel level)
+        public async Task<IActionResult> CreateSession(string level)
         {
-            var priceId = level switch
-            {
-                SubscriptionLevel.Standart => _configuration["Stripe:Plans:Standart"],
-                SubscriptionLevel.Pro => _configuration["Stripe:Plans:Pro"]
-            };
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var user = await _userService.GetAsync(userId);
-            if (user?.Subscription?.Level == SubscriptionLevel.Standart && level == SubscriptionLevel.Pro)
+            var priceId = user?.Subscription?.Tariff.Id;
+            if (user?.Subscription?.Tariff.Title != level)
             {
                 var result = await _paymentService.UpgradeSubscriptionAsync(user.Subscription.Id, priceId);
                 return Ok(result);
