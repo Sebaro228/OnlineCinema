@@ -15,6 +15,7 @@ namespace CinemaProject.Mapper
             CreateMap<RegisterRequest, User>();
             CreateMap<UserDto, User>().ReverseMap();
             CreateMap<FilmParticipationDto, FilmParticipation>();
+            CreateMap<AddTariffDto, Tariff>();
         }
     }
 }

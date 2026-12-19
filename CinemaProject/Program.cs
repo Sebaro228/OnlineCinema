@@ -126,6 +126,8 @@ builder.Services.AddScoped<IService<Ticket>, TicketService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 builder.Services.AddScoped<IRepository<Subscription>, SubscriptionRepository>();
+builder.Services.AddScoped<IRepository<Tariff>, TariffRepository>();
+builder.Services.AddScoped<ITariffService, TariffService>();
 
 builder.Services.AddScoped<IFilmTimecodeRepository, FilmTimecodeRepository>();
 builder.Services.AddScoped<IFilmTimecodeService, FilmTimecodeService>();

@@ -1,4 +1,5 @@
-﻿using Domain.Models;
+﻿using Domain.DTOs;
+using Domain.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +10,7 @@ namespace BLL.Interfaces
 {
     public interface ITariffService
     {
-        public Task<Tariff?> AddTariff(Tariff tariff);
+        public Task<Tariff?> AddTariff(AddTariffDto tariffDto);
         public Task<bool> RemoveTariff(string id);
     }
 }
