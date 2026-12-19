@@ -10,7 +10,7 @@ namespace Domain.Models
     public class Subscription
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
-        public SubscriptionLevel Level { get; set; } = SubscriptionLevel.Free;
+        public Tarrif Tarrif { get; set; } = null!;
         public DateOnly ExpiryDate { get; set; }
 
         public string UserId = string.Empty;
