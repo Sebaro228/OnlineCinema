@@ -109,8 +109,8 @@ namespace DAL.Migrations
                     b.Property<double>("Rating")
                         .HasColumnType("float");
 
-                    b.Property<int>("RequiredSubscription")
-                        .HasColumnType("int");
+                    b.Property<string>("RequiredSubscriptionId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -133,6 +133,8 @@ namespace DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RequiredSubscriptionId");
 
                     b.ToTable("Films");
                 });
@@ -224,8 +226,8 @@ namespace DAL.Migrations
                     b.Property<DateOnly>("ExpiryDate")
                         .HasColumnType("date");
 
-                    b.Property<int>("Level")
-                        .HasColumnType("int");
+                    b.Property<string>("TariffId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -233,10 +235,33 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TariffId");
+
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Subscription");
+                    b.ToTable("Subscriptions");
+                });
+
+            modelBuilder.Entity("Domain.Models.Tariff", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("Price")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tariffs");
                 });
 
             modelBuilder.Entity("Domain.Models.Ticket", b =>
@@ -571,6 +596,15 @@ namespace DAL.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Models.Film", b =>
+                {
+                    b.HasOne("Domain.Models.Tariff", "RequiredSubscription")
+                        .WithMany()
+                        .HasForeignKey("RequiredSubscriptionId");
+
+                    b.Navigation("RequiredSubscription");
+                });
+
             modelBuilder.Entity("Domain.Models.Message", b =>
                 {
                     b.HasOne("Domain.Models.Ticket", null)
@@ -593,11 +627,17 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Domain.Models.Subscription", b =>
                 {
+                    b.HasOne("Domain.Models.Tariff", "Tariff")
+                        .WithMany()
+                        .HasForeignKey("TariffId");
+
                     b.HasOne("Domain.Models.User", "User")
                         .WithOne("Subscription")
                         .HasForeignKey("Domain.Models.Subscription", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Tariff");
 
                     b.Navigation("User");
                 });

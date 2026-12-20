@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace BLL.Interfaces
 {
-    public interface ITariffService
+    public interface ITariffService : IService<Tariff>
     {
         public Task<(Tariff? tariff, string message)> AddTariff(AddTariffDto tariffDto);
         public Task<bool> RemoveTariff(string id);

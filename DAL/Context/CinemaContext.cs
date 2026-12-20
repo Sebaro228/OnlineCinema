@@ -21,6 +21,7 @@ namespace DAL.Context
         public DbSet<Ticket> Tickets { get; set; }
         public DbSet<Message> Messages { get; set; }
         public DbSet<Subscription> Subscriptions { get; set; }
+        public DbSet<Tariff> Tariffs { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         
 

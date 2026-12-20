@@ -18,8 +18,8 @@ namespace BLL.Services
     {
         readonly IRepository<Subscription> _repository;
         readonly UserManager<User> _userManager;
-        readonly TariffService _tariffService;
-        public SubscriptionService(IRepository<Subscription> repository, UserManager<User> userManager, TariffService tariffService)
+        readonly ITariffService _tariffService;
+        public SubscriptionService(IRepository<Subscription> repository, UserManager<User> userManager, ITariffService tariffService)
         {
             _repository = repository;
             _userManager = userManager;

@@ -1,4 +1,4 @@
-﻿using BLL.Services;
+﻿using BLL.Interfaces;
 using Domain.DTOs;
 using Domain.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -12,8 +12,8 @@ namespace CinemaProject.Controllers
     [Authorize(Roles = "SubscriptionManager")]
     public class TariffController : ControllerBase
     {
-        readonly TariffService _tariffService;
-        public TariffController(TariffService tariffService)
+        readonly ITariffService _tariffService;
+        public TariffController(ITariffService tariffService)
         {
             _tariffService = tariffService;
         }

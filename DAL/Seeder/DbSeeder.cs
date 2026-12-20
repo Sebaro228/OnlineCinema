@@ -42,6 +42,7 @@ namespace DAL.Seeder
                     Price = price
                 };
                 await tariffRepository.CreateAsync(standart);
+                await tariffRepository.SaveChangeAsync();
             }
         }
         public static async Task SeedProLevelAsync(IServiceProvider provider, IConfiguration configuration)
@@ -62,6 +63,7 @@ namespace DAL.Seeder
                     Price = price
                 };
                 await tariffRepository.CreateAsync(pro);
+                await tariffRepository.SaveChangeAsync();
             }
         }
         public static async Task SeedAdminUserAsync(IServiceProvider provider, IConfiguration configuration)
