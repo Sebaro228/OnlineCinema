@@ -13,9 +13,9 @@ namespace CinemaProject.Controllers
     [Authorize]
     public class PaymentsController : ControllerBase
     {
-        private readonly PaymentService _paymentService;
-        private readonly UserService _userService;
-        private readonly IConfiguration _configuration;
+        readonly PaymentService _paymentService;
+        readonly UserService _userService;
+        readonly IConfiguration _configuration;
 
         public PaymentsController(PaymentService paymentService, UserService userService, IConfiguration configuration)
         {

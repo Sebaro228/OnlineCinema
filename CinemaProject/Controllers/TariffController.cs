@@ -1,0 +1,46 @@
+﻿using BLL.Services;
+using Domain.DTOs;
+using Domain.Models;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CinemaProject.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class TariffController : ControllerBase
+    {
+        readonly TariffService _tariffService;
+        public TariffController(TariffService tariffService)
+        {
+            _tariffService = tariffService;
+        }
+        [HttpGet("GetAllTariffs")]
+        public async Task<IActionResult> GetAllTariffs()
+        {
+            var tariffs = await _tariffService.GetAllAsync();
+            return Ok(tariffs);
+        }
+        [HttpGet("GetTariff/{id}")]
+        public async Task<IActionResult> GetTariff(string id)
+        {
+            var tariff = await _tariffService.GetAsync(id);
+            if (tariff == null) return NotFound();
+            return Ok(tariff);
+        }
+        [HttpPost("CreateTariff")]
+        public async Task<IActionResult> CreateTariff(AddTariffDto tariff)
+        {
+            var createdTariff = await _tariffService.AddTariff(tariff);
+            if (createdTariff == null) return BadRequest("Failed to create tariff");
+            return Ok(createdTariff);
+        }
+        [HttpDelete("DeleteTariff/{id}")]
+        public async Task<IActionResult> DeleteTariff(string id)
+        {
+            var res = await _tariffService.RemoveTariff(id);
+            if (!res) return NotFound();
+            return Ok();
+        }
+    }
+}
