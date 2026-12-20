@@ -24,8 +24,14 @@ namespace BLL.Services
             _mapper = mapper;
             _stripeClient = new StripeClient(configuration["Stripe:SecretKey"]);
         }
-        public async Task<Tariff?> AddTariff(AddTariffDto tariffDto)
+        public async Task<(Tariff? tariff, string message)> AddTariff(AddTariffDto tariffDto)
         {
+            var tariffs = await _repository.GetAllAsync();
+            var existingTariff = tariffs.FirstOrDefault(t => t.Title == tariffDto.Title);
+            if (existingTariff != null) return (null, "Tariff with this title already exists");
+            existingTariff = tariffs.FirstOrDefault(t => t.Price == tariffDto.Price);
+            if (existingTariff != null) return (null, "Tariff with this price already exists");
+
             var productService = new ProductService(_stripeClient);
             var product = await productService.CreateAsync(new ProductCreateOptions
             {
@@ -51,7 +57,7 @@ namespace BLL.Services
 
             await _repository.CreateAsync(tariff);
             await _repository.SaveChangeAsync();
-            return tariff;
+            return (tariff, "Tariff created successfully");
         }
         public async Task<bool> RemoveTariff(string id)
         {

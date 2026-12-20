@@ -32,8 +32,8 @@ namespace CinemaProject.Controllers
         public async Task<IActionResult> CreateTariff(AddTariffDto tariff)
         {
             var createdTariff = await _tariffService.AddTariff(tariff);
-            if (createdTariff == null) return BadRequest("Failed to create tariff");
-            return Ok(createdTariff);
+            if (createdTariff.tariff == null) return BadRequest(createdTariff.message);
+            return Ok(createdTariff.tariff);
         }
         [HttpDelete("DeleteTariff/{id}")]
         public async Task<IActionResult> DeleteTariff(string id)

@@ -10,7 +10,7 @@ namespace BLL.Interfaces
 {
     public interface ITariffService
     {
-        public Task<Tariff?> AddTariff(AddTariffDto tariffDto);
+        public Task<(Tariff? tariff, string message)> AddTariff(AddTariffDto tariffDto);
         public Task<bool> RemoveTariff(string id);
     }
 }
