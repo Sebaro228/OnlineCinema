@@ -16,12 +16,14 @@ namespace CinemaProject.Controllers
         private readonly PaymentService _paymentService;
         private readonly UserService _userService;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<PaymentsController> _logger;
 
-        public PaymentsController(PaymentService paymentService, UserService userService, IConfiguration configuration)
+        public PaymentsController(PaymentService paymentService, UserService userService, IConfiguration configuration, ILogger<PaymentsController> logger)
         {
             _paymentService = paymentService;
             _userService = userService;
             _configuration = configuration;
+            _logger = logger;
         }
 
         [HttpPost("webhook")]
@@ -36,8 +38,9 @@ namespace CinemaProject.Controllers
                 if (result != null) return Ok(result);
                 return Ok();
             }
-            catch (StripeException)
+            catch (StripeException ex)
             {
+                _logger.LogError(ex, "Stripe webhook signature or payload validation failed");
                 return BadRequest(); 
             }
         }

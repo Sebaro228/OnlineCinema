@@ -19,9 +19,19 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using Resend;
+using Serilog;
 using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
+
+Serilog.Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .WriteTo.Console()
+    .WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day)
+    .WriteTo.Seq("http://localhost:7023")
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 // Add services to the container.
 
@@ -195,11 +205,37 @@ GlobalFFOptions.Configure(new FFOptions
 
 var app = builder.Build();
 
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var exceptionFeature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
+        if (exceptionFeature != null)
+        {
+            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger.LogError(exceptionFeature.Error, "Unhandled exception for {Method} {Path}", context.Request.Method, context.Request.Path);
+        }
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await context.Response.WriteAsync("An unexpected error occurred.");
+    });
+});
+
+app.UseSerilogRequestLogging();
+
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    await DbSeeder.SeedRolesAsync(services);
-    await DbSeeder.SeedAdminUserAsync(services, builder.Configuration);
+    try
+    {
+        await DbSeeder.SeedRolesAsync(services);
+        await DbSeeder.SeedAdminUserAsync(services, builder.Configuration);
+        app.Logger.LogInformation("Database seeding completed");
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Database seeding failed");
+        throw;
+    }
 }
 
 // Configure the HTTP request pipeline.
@@ -227,4 +263,17 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<ChatHub>("/chatHub");
-app.Run();
+
+try
+{
+    app.Logger.LogInformation("Application starting");
+    app.Run();
+}
+catch (Exception ex)
+{
+    Serilog.Log.Fatal(ex, "Application terminated unexpectedly");
+}
+finally
+{
+    Serilog.Log.CloseAndFlush();
+}

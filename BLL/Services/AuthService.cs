@@ -10,6 +10,7 @@ using Google.Apis.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Org.BouncyCastle.Crypto.Agreement.JPake;
 using Org.BouncyCastle.Crypto.Generators;
 using System;
@@ -20,7 +21,7 @@ using System.Text;
 using System.Threading.Tasks;
 namespace BLL.Services
 {
-    public class AuthService(JwtService service, RefreshTokenRepository refreshTokenRepository, UserManager<User> userManager, SignInManager<User> signInManager, EmailService emailService, IMapper mapper, IConfiguration configuration)
+    public class AuthService(JwtService service, RefreshTokenRepository refreshTokenRepository, UserManager<User> userManager, SignInManager<User> signInManager, EmailService emailService, IMapper mapper, IConfiguration configuration, ILogger<AuthService> logger)
     {
 
         // !!!
@@ -31,10 +32,19 @@ namespace BLL.Services
                 .FirstOrDefaultAsync(u =>
                     u.NormalizedUserName == userManager.NormalizeName(login.EmailOrUserName) || 
                     u.NormalizedEmail == userManager.NormalizeEmail(login.EmailOrUserName));
-            if (user == null) return (false, "User not found", null);
+            if (user == null)
+            {
+                logger.LogWarning("Login failed: user {EmailOrUserName} not found", login.EmailOrUserName);
+                return (false, "User not found", null);
+            }
             var res = await signInManager.PasswordSignInAsync(user, login.Password, login.RememberMe, false);
-            if (!res.Succeeded) return (false, "Invalid password", null);
+            if (!res.Succeeded)
+            {
+                logger.LogWarning("Login failed: invalid password for user {UserId}", user.Id);
+                return (false, "Invalid password", null);
+            }
             var responce = await GetAuthResponceAsync(user, login.RememberMe);
+            logger.LogInformation("User {UserId} logged in", user.Id);
             return (true, "Success", responce);
         }
 
@@ -52,6 +62,7 @@ namespace BLL.Services
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Google token validation failed");
                 return (false, $"Invalid Google token : {ex.Message}", null);
             }
             var user = await userManager.Users
@@ -70,22 +81,33 @@ namespace BLL.Services
                 if (!result.Succeeded)
                 {
                     var errors = result.Errors.Select(x => x.Description);
+                    logger.LogWarning("Google user creation failed for {Email}: {Errors}", payload.Email, string.Join(", ", errors));
                     return (false, string.Join(", ", errors), null);
                 }
                 await userManager.AddToRoleAsync(user, Roles.User);
             }
             await signInManager.SignInAsync(user, true);
             var responce = await GetAuthResponceAsync(user);
+            logger.LogInformation("User {UserId} authenticated via Google", user.Id);
             return (true, "Success", responce);
         }
         public async Task<(bool success, string message)> LogoutAsync(string token)
         {
             var tokenEntity = await refreshTokenRepository.GetRefreshAsync(token);
-            if (tokenEntity == null) return (false, "Invalid refresh token");
-            if (tokenEntity.isRevoked && !tokenEntity.IsActive) return (false, "Refresh token already revoked");
+            if (tokenEntity == null)
+            {
+                logger.LogWarning("Logout failed: invalid refresh token");
+                return (false, "Invalid refresh token");
+            }
+            if (tokenEntity.isRevoked && !tokenEntity.IsActive)
+            {
+                logger.LogWarning("Logout failed: refresh token already revoked for user {UserId}", tokenEntity.UserId);
+                return (false, "Refresh token already revoked");
+            }
             await refreshTokenRepository.RevokeAllAsync(tokenEntity.UserId);
             await refreshTokenRepository.SaveChangeAsync();
             await signInManager.SignOutAsync();
+            logger.LogInformation("User {UserId} logged out", tokenEntity.UserId);
             return (true, "Success");
         }
 
@@ -95,6 +117,7 @@ namespace BLL.Services
             var refreshTokenEntity = await refreshTokenRepository.GetRefreshAsync(token);
             if (refreshTokenEntity == null || refreshTokenEntity.IsExpired || !refreshTokenEntity.IsActive)
             {
+                logger.LogWarning("Token refresh failed: invalid or expired refresh token");
                 return (false, "Invalid refresh token", null);
             }
             refreshTokenEntity.isRevoked = true;
@@ -102,6 +125,7 @@ namespace BLL.Services
             await refreshTokenRepository.SaveChangeAsync();
             bool rememberMe = refreshTokenEntity.Expired > DateTime.UtcNow.AddDays(1);
             var response = await GetAuthResponceAsync(refreshTokenEntity.User, rememberMe);
+            logger.LogInformation("Token refreshed for user {UserId}", refreshTokenEntity.UserId);
             return (true, "Token refreshed successfully", response);
         }
         public async Task<(bool success, string message)> RegisterAsync(RegisterRequest register)
@@ -115,6 +139,7 @@ namespace BLL.Services
             if (!res.Succeeded)
             {
                 var errors = res.Errors.Select(x => x.Description);
+                logger.LogWarning("Registration failed for {Email}: {Errors}", register.Email, string.Join(", ", errors));
                 return (false, string.Join('\n', errors));
             }
             var token = await GetConfirmTokenAsync(user.Id);
@@ -125,6 +150,7 @@ namespace BLL.Services
             var name = configuration["Resend:FromName"];
             await emailService.SendEmailAsync(register.Email, "Account confirmation", msg, email, name, null);
             await userManager.AddToRoleAsync(user, Roles.User);
+            logger.LogInformation("User {UserId} registered", user.Id);
             return (true, "Check your email");
         }
         async Task<AuthResponse> GetAuthResponceAsync(User user, bool rememberMe = false)
@@ -163,15 +189,21 @@ namespace BLL.Services
         public async Task<(bool success, string error)> ResetPasswordAsync(string email, string token, string newPassword)
         {
             var user = await userManager.FindByEmailAsync(email);
-            if (user == null) return (false, "User not found");
+            if (user == null)
+            {
+                logger.LogWarning("Password reset failed: user with email {Email} not found", email);
+                return (false, "User not found");
+            }
             var res = await userManager.ResetPasswordAsync(user, token, newPassword);
             if (!res.Succeeded)
             {
                 var error = res.Errors.Select(x => x.Description);
+                logger.LogWarning("Password reset failed for user {UserId}: {Errors}", user.Id, string.Join(", ", error));
                 return (false, string.Join(", ", error));
             }
             await refreshTokenRepository.RevokeAllAsync(user.Id);
             await refreshTokenRepository.SaveChangeAsync();
+            logger.LogInformation("Password reset succeeded for user {UserId}", user.Id);
             return (true, null);
         }
         public async Task<string> GetConfirmTokenAsync(string id)
@@ -187,7 +219,11 @@ namespace BLL.Services
                 .Include(u => u.Subscription)
                 .FirstOrDefaultAsync(u =>
                     u.NormalizedEmail == userManager.NormalizeEmail(email));
-            if (user == null) return (false, "User not found", null);
+            if (user == null)
+            {
+                logger.LogWarning("Email confirmation failed: user with email {Email} not found", email);
+                return (false, "User not found", null);
+            }
             var res = await userManager.ConfirmEmailAsync(user, token);
             if (!res.Succeeded && token.Contains(' '))
             {
@@ -196,10 +232,12 @@ namespace BLL.Services
             if (!res.Succeeded)
             {
                 var error = res.Errors.Select(x => x.Description);
+                logger.LogWarning("Email confirmation failed for user {UserId}: {Errors}", user.Id, string.Join(", ", error));
                 return (false, string.Join(", ", error), null);
             }
             await signInManager.SignInAsync(user, true);
             var responce = await GetAuthResponceAsync(user, true);
+            logger.LogInformation("Email confirmed for user {UserId}", user.Id);
             return (true, null, responce);
         }
     }

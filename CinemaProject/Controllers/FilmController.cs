@@ -16,11 +16,13 @@ namespace CinemaProject.Controllers
     {
         private readonly IFilmService _service;
         private readonly IMapper _mapper;
+        private readonly ILogger<FilmController> _logger;
 
-        public FilmController(IFilmService service, IMapper mapper)
+        public FilmController(IFilmService service, IMapper mapper, ILogger<FilmController> logger)
         {
             _service = service;
             _mapper = mapper;
+            _logger = logger;
         }
 
         [HttpPost("Create")]
@@ -59,6 +61,7 @@ namespace CinemaProject.Controllers
             Film f = _mapper.Map<Film>(dto);
 
             await _service.CreateAsync(f);
+            _logger.LogInformation("Film {FilmId} ({Title}) created", f.Id, f.Title);
 
             return Ok(f);
         }
@@ -72,9 +75,13 @@ namespace CinemaProject.Controllers
 
             Film? f = await _service.GetAsync(id);
             if (f is null)
+            {
+                _logger.LogWarning("Film {FilmId} not found for deletion", id);
                 return NotFound();
+            }
 
             await _service.DeleteAsync(f);
+            _logger.LogInformation("Film {FilmId} deleted", id);
             return Ok("Deleted");
         }
 
@@ -167,6 +174,7 @@ namespace CinemaProject.Controllers
                     (SubscriptionLevel)dto.RequiredSubscription.Value;
 
             await _service.UpdateAsync(f);
+            _logger.LogInformation("Film {FilmId} updated", f.Id);
 
             return Ok(f);
         }
