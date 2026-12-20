@@ -15,7 +15,6 @@ namespace BLL.Interfaces
         public Task<Subscription?> AddSubscriptionAsync(User u, AddSubscriptionRequest request);
         public Task<(bool success, string error)> ExtendSubscriptionAsync(User u);
         public Task<(bool success, string error)> RemoveSubscriptionAsync(User u);
-        public Task<(bool success, string error)> UpgradeSubscriptionAsync(User u);
-        public Task<(bool success, string error)> DowngradeSubscriptionAsync(User u);
+        public Task<(bool success, string error)> UpgradeSubscriptionAsync(User u, string newPriceId);
     }
 }

@@ -62,7 +62,19 @@ namespace BLL.Services
             {
                 var systemSubscriptionService = new Stripe.SubscriptionService(_stripeClient);
                 Subscription currentSubscription = await systemSubscriptionService.GetAsync(stripeSubscriptionId);
-                string currentItemId = currentSubscription.Items.Data[0].Id;
+                var currentItem = currentSubscription.Items.Data[0];
+
+                var priceService = new PriceService(_stripeClient);
+                var newPrice = await priceService.GetAsync(priceId);
+                var currentAmount = currentItem.Price?.UnitAmount ?? 0;
+                var newAmount = newPrice.UnitAmount ?? 0;
+
+                if (newAmount <= currentAmount)
+                {
+                    return "New subscription must be more expensive than the current one";
+                }
+
+                string currentItemId = currentItem.Id;
                 var updateOptions = new SubscriptionUpdateOptions
                 {
                     Items = new List<SubscriptionItemOptions>
@@ -77,7 +89,7 @@ namespace BLL.Services
                 };
                 await systemSubscriptionService.UpdateAsync(stripeSubscriptionId, updateOptions);
                 var user = (await _userService.GetAllAsync()).FirstOrDefault(u => u.StripeCustomerId == currentSubscription.CustomerId);
-                await _subscriptionService.UpgradeSubscriptionAsync(user);
+                await _subscriptionService.UpgradeSubscriptionAsync(user, priceId);
                 return "Subscription upgraded successfully";
             }
             catch (StripeException ex)

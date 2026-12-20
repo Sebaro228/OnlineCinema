@@ -51,6 +51,7 @@ namespace BLL.Services
             u.Subscription.ExpiryDate = u.Subscription.ExpiryDate.AddMonths(1);
             _repository.Update(u.Subscription);
             await _userManager.UpdateAsync(u);
+            await _repository.SaveChangeAsync();
             return (true, string.Empty);
         }
         public async Task<(bool success, string error)> RemoveSubscriptionAsync(User u)
@@ -59,26 +60,16 @@ namespace BLL.Services
             await _repository.DeleteAsync(u.Subscription);
             u.Subscription = null;
             await _userManager.UpdateAsync(u);
+            await _repository.SaveChangeAsync();    
             return (true, string.Empty);
         }
-        public async Task<(bool success, string error)> UpgradeSubscriptionAsync(User u)
+        public async Task<(bool success, string error)> UpgradeSubscriptionAsync(User u, string priceId)
         {
-            if (u.Subscription == null || u.Subscription.Tariff.Title == "Free") return (false, "User does not have an active subscription");
-            if (u.Subscription.Tariff.Title == "Pro") return (false, "User already has the highest subscription level");
-            u.Subscription.Tariff.Title = "Pro";
+            u.Subscription.Tariff = await _tariffService.GetAsync(priceId);
             _repository.Update(u.Subscription);
             await _repository.SaveChangeAsync();
             await _userManager.UpdateAsync(u);
-            return (true, string.Empty);
-        }
-        public async Task<(bool success, string error)> DowngradeSubscriptionAsync(User u)
-        {
-            if (u.Subscription == null || u.Subscription.Tariff.Title == "Free") return (false, "User does not have an active subscription");
-            if (u.Subscription.Tariff.Title == "Standart") return (false, "User already has the lowest subscription level");
-            u.Subscription.Tariff.Title = "Standart";
-            _repository.Update(u.Subscription);
             await _repository.SaveChangeAsync();
-            await _userManager.UpdateAsync(u);
             return (true, string.Empty);
         }
     }
