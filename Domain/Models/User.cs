@@ -16,6 +16,7 @@ namespace Domain.Models
         [JsonIgnore]
         public List<Film> Favorites { get; set; } = new();
         public Subscription? Subscription { get; set; } = null;
+        [JsonIgnore]
         public List<UserFilmTimecode> Timecodes { get; set; } = new();
         public string? StripeCustomerId { get; set; }
     }

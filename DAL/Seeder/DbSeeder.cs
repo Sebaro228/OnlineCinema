@@ -51,7 +51,7 @@ namespace DAL.Seeder
             var id = configuration["Stripe:Plans:Pro"];
             var title = "Pro";
             var description = "Розширений рівень підписки з доступом до більшої кількості фільмів та додаткових функцій";
-            var price = 20;
+            var price = 15;
             var pro = await tariffRepository.GetAsync(id);
             if (pro == null)
             {

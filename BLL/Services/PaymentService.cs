@@ -18,13 +18,15 @@ namespace BLL.Services
         readonly StripeClient _stripeClient;
         readonly UserService _userService;
         readonly ISubscriptionService _subscriptionService;
-        public PaymentService(IConfiguration configuration, UserService userService, ISubscriptionService subscriptionService)
+        readonly ITariffService _tariffService;
+        public PaymentService(IConfiguration configuration, UserService userService, ISubscriptionService subscriptionService, ITariffService tariffService)
         {
             _webhookSecret = configuration["Stripe:WebhookSecret"];
             var secretKey = configuration["Stripe:SecretKey"];
             _stripeClient = new StripeClient(secretKey);
             _userService = userService;
             _subscriptionService = subscriptionService;
+            _tariffService = tariffService;
         }
         public async Task<string> CreateSubscriptionCheckoutSession(string userId, string userEmail, string priceId, string level, string? existingStripeCustomerId = null)
         {
@@ -167,8 +169,53 @@ namespace BLL.Services
                         if (user != null) await _subscriptionService.RemoveSubscriptionAsync(user);
                     }
                     break;
+
+                case EventTypes.ProductUpdated:
+                    var updatedProduct = stripeEvent.Data.Object as Product;
+                    if (updatedProduct != null && !updatedProduct.Active)
+                    {
+                        await DeleteTariffByProductAsync(updatedProduct, lookupPrices: true);
+                    }
+                    break;
+
+                case EventTypes.ProductDeleted:
+                    var deletedProduct = stripeEvent.Data.Object as Product;
+                    if (deletedProduct != null)
+                    {
+                        await DeleteTariffByProductAsync(deletedProduct, lookupPrices: false);
+                    }
+                    break;
             }
             return null;
+        }
+
+        private async Task DeleteTariffByProductAsync(Product product, bool lookupPrices)
+        {
+            var deletedAny = false;
+
+            if (lookupPrices)
+            {
+                var priceService = new PriceService(_stripeClient);
+                var prices = await priceService.ListAsync(new PriceListOptions { Product = product.Id });
+                foreach (var price in prices.Data)
+                {
+                    var tariff = await _tariffService.GetAsync(price.Id);
+                    if (tariff != null)
+                    {
+                        await _tariffService.DeleteAsync(tariff);
+                        deletedAny = true;
+                    }
+                }
+            }
+
+            if (!deletedAny && !string.IsNullOrEmpty(product.Name))
+            {
+                var tariffByTitle = await _tariffService.FirstOrDefaultAsync(t => t.Title == product.Name);
+                if (tariffByTitle != null)
+                {
+                    await _tariffService.DeleteAsync(tariffByTitle);
+                }
+            }
         }
     }
 }
