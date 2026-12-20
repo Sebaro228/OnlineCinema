@@ -9,7 +9,6 @@ namespace CinemaProject.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "SubscriptionManager")]
     public class TariffController : ControllerBase
     {
         readonly ITariffService _tariffService;
@@ -30,6 +29,7 @@ namespace CinemaProject.Controllers
             if (tariff == null) return NotFound();
             return Ok(tariff);
         }
+        [Authorize(Roles = "SubscriptionManager")]
         [HttpPost("CreateTariff")]
         public async Task<IActionResult> CreateTariff(AddTariffDto tariff)
         {
@@ -37,6 +37,7 @@ namespace CinemaProject.Controllers
             if (createdTariff.tariff == null) return BadRequest(createdTariff.message);
             return Ok(createdTariff.tariff);
         }
+        [Authorize(Roles = "SubscriptionManager")]
         [HttpDelete("DeleteTariff/{id}")]
         public async Task<IActionResult> DeleteTariff(string id)
         {

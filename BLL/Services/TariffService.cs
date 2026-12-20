@@ -28,7 +28,7 @@ namespace BLL.Services
         {
             var tariffs = await _repository.GetAllAsync();
             var existingTariff = tariffs.FirstOrDefault(t => t.Title == tariffDto.Title);
-            if (existingTariff != null) return (null, "Tariff with this title already exists");
+            if (existingTariff != null || tariffDto.Title == "Free") return (null, "Tariff with this title already exists");
             existingTariff = tariffs.FirstOrDefault(t => t.Price == tariffDto.Price);
             if (existingTariff != null) return (null, "Tariff with this price already exists");
 
