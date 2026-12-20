@@ -1,4 +1,5 @@
-﻿using Domain.Enums;
+﻿using DAL.Interfaces;
+using Domain.Enums;
 using Domain.Models;
 using Domain.Roles;
 using Microsoft.AspNetCore.Identity;
@@ -22,6 +23,46 @@ namespace DAL.Seeder
             if (!await roleManager.RoleExistsAsync(Roles.ContentManager)) await roleManager.CreateAsync(new IdentityRole(Roles.ContentManager));
             if (!await roleManager.RoleExistsAsync(Roles.SubscriptionManager)) await roleManager.CreateAsync(new IdentityRole(Roles.SubscriptionManager));
             if (!await roleManager.RoleExistsAsync(Roles.SupportAgent)) await roleManager.CreateAsync(new IdentityRole(Roles.SupportAgent));
+        }
+        public static async Task SeedStandartLevelAsync(IServiceProvider provider, IConfiguration configuration) 
+        { 
+            var tariffRepository = provider.GetRequiredService<IRepository<Tariff>>();
+            var id = configuration["Stripe:Plans:Standart"];
+            var title = "Standart";
+            var description = "Базовий рівень підписки з обмеженим доступом до додаткових фільмів та функцій";
+            var price = 10;
+            var standart = await tariffRepository.GetAsync(id);
+            if (standart == null)
+            {
+                standart = new Tariff
+                {
+                    Id = id,
+                    Title = title,
+                    Description = description,
+                    Price = price
+                };
+                await tariffRepository.CreateAsync(standart);
+            }
+        }
+        public static async Task SeedProLevelAsync(IServiceProvider provider, IConfiguration configuration)
+        {
+            var tariffRepository = provider.GetRequiredService<IRepository<Tariff>>();
+            var id = configuration["Stripe:Plans:Pro"];
+            var title = "Pro";
+            var description = "Розширений рівень підписки з доступом до більшої кількості фільмів та додаткових функцій";
+            var price = 20;
+            var pro = await tariffRepository.GetAsync(id);
+            if (pro == null)
+            {
+                pro = new Tariff
+                {
+                    Id = id,
+                    Title = title,
+                    Description = description,
+                    Price = price
+                };
+                await tariffRepository.CreateAsync(pro);
+            }
         }
         public static async Task SeedAdminUserAsync(IServiceProvider provider, IConfiguration configuration)
         {

@@ -202,6 +202,8 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     await DbSeeder.SeedRolesAsync(services);
     await DbSeeder.SeedAdminUserAsync(services, builder.Configuration);
+    await DbSeeder.SeedStandartLevelAsync(services, builder.Configuration);
+    await DbSeeder.SeedProLevelAsync(services, builder.Configuration);
 }
 
 // Configure the HTTP request pipeline.
