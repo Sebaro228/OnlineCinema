@@ -67,9 +67,11 @@ namespace DAL.Seeder
         public static async Task SeedAdminUserAsync(IServiceProvider provider, IConfiguration configuration)
         {
             var userManager = provider.GetRequiredService<UserManager<User>>();
+            var tariffRepository = provider.GetRequiredService<IRepository<Tariff>>();
             var email = "admin@coolcinema.me";
             var name = "cinema";
             var password = configuration["AdminPassword"];
+            var tariff = await tariffRepository.GetAsync(configuration["Stripe:Plans:Pro"]); 
             var admin = await userManager.FindByEmailAsync(email);
             if (admin == null)
             {
@@ -80,8 +82,8 @@ namespace DAL.Seeder
                     EmailConfirmed = true,
                     Subscription = new Subscription()
                     {
-                        Level = SubscriptionLevel.Pro,
-                        ExpiryDate = DateOnly.MaxValue
+                        ExpiryDate = DateOnly.MaxValue,
+                        Tariff = tariff
                     }
                 };
                 var res = await userManager.CreateAsync(admin, password);

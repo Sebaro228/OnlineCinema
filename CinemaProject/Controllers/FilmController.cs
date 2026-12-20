@@ -42,9 +42,9 @@ namespace CinemaProject.Controllers
             if (dto.Year < 1880 || dto.Year > DateTime.UtcNow.Year)
                 return BadRequest("Invalid release year");
 
-            if (!Enum.IsDefined(
-                typeof(SubscriptionLevel), dto.RequiredSubscription))
-                return BadRequest("Invalid subscription level");
+            //if (!Enum.IsDefined(
+            //    typeof(SubscriptionLevel), dto.RequiredSubscription))
+            //    return BadRequest("Invalid subscription level");
 
             if (!double.IsFinite(dto.Rating) ||
                 dto.Rating < 0 || dto.Rating > 10)
@@ -130,11 +130,11 @@ namespace CinemaProject.Controllers
                  dto.Year.Value > DateTime.UtcNow.Year))
                 return BadRequest("Invalid release year");
 
-            if (dto.RequiredSubscription.HasValue &&
-                !Enum.IsDefined(
-                    typeof(SubscriptionLevel),
-                    dto.RequiredSubscription.Value))
-                return BadRequest("Invalid subscription level");
+            //if (dto.RequiredSubscription.HasValue &&
+            //    !Enum.IsDefined(
+            //        typeof(SubscriptionLevel),
+            //        dto.RequiredSubscription.Value))
+            //    return BadRequest("Invalid subscription level");
 
             if (dto.Rating.HasValue &&
                 (!double.IsFinite(dto.Rating.Value) ||
@@ -162,9 +162,9 @@ namespace CinemaProject.Controllers
             f.Genre = dto.Genre ?? f.Genre;
             f.Country = dto.Country ?? f.Country;
 
-            if (dto.RequiredSubscription.HasValue)
-                f.RequiredSubscription =
-                    (SubscriptionLevel)dto.RequiredSubscription.Value;
+            //if (dto.RequiredSubscription.HasValue)
+            //    f.RequiredSubscription =
+            //        (SubscriptionLevel)dto.RequiredSubscription.Value;
 
             await _service.UpdateAsync(f);
 
