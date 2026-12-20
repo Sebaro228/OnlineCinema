@@ -65,7 +65,12 @@ namespace BLL.Services
             if (tariff == null) return false;
 
             var priceService = new PriceService(_stripeClient);
-            await priceService.UpdateAsync(id, new PriceUpdateOptions { Active = false });
+            var price = await priceService.GetAsync(id);
+            if (!string.IsNullOrEmpty(price?.ProductId))
+            {
+                var productService = new ProductService(_stripeClient);
+                await productService.UpdateAsync(price.ProductId, new ProductUpdateOptions { Active = false });
+            }
 
             await _repository.DeleteAsync(tariff);
             await _repository.SaveChangeAsync();

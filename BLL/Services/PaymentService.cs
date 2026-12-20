@@ -10,6 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Domain.Enums;
+using Domain.Models;
 namespace BLL.Services
 {
     public class PaymentService
@@ -63,7 +64,7 @@ namespace BLL.Services
             try
             {
                 var systemSubscriptionService = new Stripe.SubscriptionService(_stripeClient);
-                Subscription currentSubscription = await systemSubscriptionService.GetAsync(stripeSubscriptionId);
+                var currentSubscription = await systemSubscriptionService.GetAsync(stripeSubscriptionId);
                 var currentItem = currentSubscription.Items.Data[0];
 
                 var priceService = new PriceService(_stripeClient);
@@ -161,12 +162,33 @@ namespace BLL.Services
                     break;
 
                 case EventTypes.CustomerSubscriptionDeleted:
-                    var subscription = stripeEvent.Data.Object as Subscription;
+                    var subscription = stripeEvent.Data.Object as Stripe.Subscription;
                     if (subscription != null)
                     {
                         var users = await _userService.GetAllAsync();
                         var user = users.FirstOrDefault(u => u.StripeCustomerId == subscription.CustomerId);
                         if (user != null) await _subscriptionService.RemoveSubscriptionAsync(user);
+                    }
+                    break;
+
+                case EventTypes.ProductCreated:
+                    var createdProduct = stripeEvent.Data.Object as Product;
+                    if (createdProduct != null)
+                    {
+                        await CreateTariffFromStripeAsync(createdProduct);
+                    }
+                    break;
+
+                case EventTypes.PriceCreated:
+                    var createdPrice = stripeEvent.Data.Object as Price;
+                    if (createdPrice != null && createdPrice.Active && !string.IsNullOrEmpty(createdPrice.ProductId))
+                    {
+                        var productService = new ProductService(_stripeClient);
+                        var product = await productService.GetAsync(createdPrice.ProductId);
+                        if (product != null)
+                        {
+                            await CreateTariffFromStripeAsync(product, createdPrice);
+                        }
                     }
                     break;
 
@@ -187,6 +209,46 @@ namespace BLL.Services
                     break;
             }
             return null;
+        }
+
+        private async Task CreateTariffFromStripeAsync(Product product, Price? knownPrice = null)
+        {
+            if (!product.Active) return;
+
+            var price = knownPrice;
+            if (price == null)
+            {
+                var priceService = new PriceService(_stripeClient);
+                if (!string.IsNullOrEmpty(product.DefaultPriceId))
+                {
+                    price = await priceService.GetAsync(product.DefaultPriceId);
+                }
+                else
+                {
+                    var prices = await priceService.ListAsync(new PriceListOptions
+                    {
+                        Product = product.Id,
+                        Active = true,
+                        Limit = 1
+                    });
+                    price = prices.Data.FirstOrDefault();
+                }
+            }
+
+            if (price == null || !price.Active || price.UnitAmount == null) return;
+
+            if (await _tariffService.GetAsync(price.Id) != null) return;
+            if (await _tariffService.AnyAsync(t => t.Title == product.Name)) return;
+
+            var tariff = new Tariff
+            {
+                Id = price.Id,
+                Title = product.Name ?? string.Empty,
+                Description = product.Description ?? string.Empty,
+                Price = price.UnitAmount.Value / 100.0
+            };
+
+            await _tariffService.CreateAsync(tariff);
         }
 
         private async Task DeleteTariffByProductAsync(Product product, bool lookupPrices)
