@@ -1,6 +1,7 @@
 ﻿using BLL.Services;
 using Domain.DTOs;
 using Domain.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,6 +9,7 @@ namespace CinemaProject.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "SubscriptionManager")]
     public class TariffController : ControllerBase
     {
         readonly TariffService _tariffService;

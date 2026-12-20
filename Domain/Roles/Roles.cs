@@ -10,7 +10,7 @@ namespace Domain.Roles
     {
         public const string Admin = "Admin";
         public const string ContentManager = "ContentManager";
-        public const string ContentReviewer = "ContentReviewer";
+        public const string SubscriptionManager = "SubscriptionManager";
         public const string SupportAgent = "SupportAgent";
         public const string User = "User";
     }

@@ -20,7 +20,7 @@ namespace DAL.Seeder
             if (!await roleManager.RoleExistsAsync(Roles.Admin)) await roleManager.CreateAsync(new IdentityRole(Roles.Admin));
             if (!await roleManager.RoleExistsAsync(Roles.User)) await roleManager.CreateAsync(new IdentityRole(Roles.User));
             if (!await roleManager.RoleExistsAsync(Roles.ContentManager)) await roleManager.CreateAsync(new IdentityRole(Roles.ContentManager));
-            if (!await roleManager.RoleExistsAsync(Roles.ContentReviewer)) await roleManager.CreateAsync(new IdentityRole(Roles.ContentReviewer));
+            if (!await roleManager.RoleExistsAsync(Roles.SubscriptionManager)) await roleManager.CreateAsync(new IdentityRole(Roles.SubscriptionManager));
             if (!await roleManager.RoleExistsAsync(Roles.SupportAgent)) await roleManager.CreateAsync(new IdentityRole(Roles.SupportAgent));
         }
         public static async Task SeedAdminUserAsync(IServiceProvider provider, IConfiguration configuration)
@@ -48,6 +48,7 @@ namespace DAL.Seeder
                 {
                     await userManager.AddToRoleAsync(admin, Roles.Admin);
                     await userManager.AddToRoleAsync(admin, Roles.ContentManager);
+                    await userManager.AddToRoleAsync(admin, Roles.SubscriptionManager);
                 }
             }
         }
