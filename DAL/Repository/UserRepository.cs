@@ -16,6 +16,7 @@ namespace DAL.Repository
         public override async Task<User?> GetAsync(string id)
             => await _context.Users
                 .Include(u => u.Subscription)
+                .ThenInclude(s => s.Tariff)
                 .Include(u => u.Favorites)
                 .Include(u => u.Timecodes)
                 .FirstOrDefaultAsync(u => string.Equals(u.Id, id));
@@ -23,6 +24,7 @@ namespace DAL.Repository
         public override async Task<IEnumerable<User>> GetAllAsync()
             => await _context.Users
                 .Include(u => u.Subscription)
+                .ThenInclude(s => s.Tariff)
                 .Include(u => u.Favorites)
                 .Include(u => u.Timecodes)
                 .ToListAsync();

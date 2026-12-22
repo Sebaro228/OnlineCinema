@@ -1,4 +1,5 @@
-﻿using BLL.Services;
+﻿using BLL.Interfaces;
+using BLL.Services;
 using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -17,13 +18,15 @@ namespace CinemaProject.Controllers
         private readonly UserService _userService;
         private readonly IConfiguration _configuration;
         private readonly ILogger<PaymentsController> _logger;
+        private readonly ITariffService _tariffService;
 
-        public PaymentsController(PaymentService paymentService, UserService userService, IConfiguration configuration, ILogger<PaymentsController> logger)
+        public PaymentsController(PaymentService paymentService, UserService userService, IConfiguration configuration, ILogger<PaymentsController> logger, ITariffService tariffService)
         {
             _paymentService = paymentService;
             _userService = userService;
             _configuration = configuration;
             _logger = logger;
+            _tariffService = tariffService;     
         }
 
         [HttpPost("webhook")]
@@ -49,8 +52,10 @@ namespace CinemaProject.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var user = await _userService.GetAsync(userId);
-            var priceId = user?.Subscription?.Tariff.Id;
-            if (user?.Subscription?.Tariff.Title != level)
+            var tariffs = await _tariffService.GetAllAsync();
+            var tariff = tariffs.FirstOrDefault(t => t.Title == level);
+            var priceId = tariff?.Id;
+            if (user?.Subscription?.Tariff?.Title == null || user?.Subscription?.Tariff?.Title != level)
             {
                 var result = await _paymentService.UpgradeSubscriptionAsync(user.Subscription.Id, priceId);
                 return Ok(result);
