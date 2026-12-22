@@ -54,7 +54,10 @@ namespace CinemaProject.Controllers
             var user = await _userService.GetAsync(userId);
             var tariff = await _tariffService.FirstOrDefaultAsync(t => t.Title == level);
             if (tariff == null) return NotFound($"Tariff '{level}' not found");
-
+            if (tariff.Price >= user?.Subscription?.Tariff?.Price)
+            {
+                await _paymentService.UpgradeSubscriptionAsync(user.StripeCustomerId, tariff.Id);
+            }
             var sessionUrl = await _paymentService.CreateSubscriptionCheckoutSession(userId, user.Email, tariff.Id, level, user.StripeCustomerId);
             return Ok(sessionUrl);
         }
