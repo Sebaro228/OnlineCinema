@@ -28,16 +28,19 @@ namespace CinemaProject.Controllers
         private readonly IFilmService _service;
         private readonly ISubscriptionService _subscriptionService;
         private readonly IAuthorizationService _authorizationService;
+        private readonly ILogger<VideoController> _logger;
 
         public VideoController(
             IFilmService service, 
             ISubscriptionService subscriptionService,
-            IAuthorizationService authorizationService
+            IAuthorizationService authorizationService,
+            ILogger<VideoController> logger
         )
         {
             _service = service;
             _subscriptionService = subscriptionService;
             _authorizationService = authorizationService;
+            _logger = logger;
         }
 
         [HttpPost("Create")]
@@ -71,6 +74,7 @@ namespace CinemaProject.Controllers
                 return BadRequest("Mime does not match the specified extension of the file");
 
             await _service.UpdateVideoAsync(f, video.OpenReadStream, ext, mime);
+            _logger.LogInformation("Video uploaded for film {FilmId}", id);
             return Created();
         }
 
@@ -85,6 +89,7 @@ namespace CinemaProject.Controllers
                 return BadRequest("This film has no video");
 
             await _service.DeleteVideoAsync(f);
+            _logger.LogInformation("Video deleted for film {FilmId}", id);
             return Ok();
         }
 
@@ -100,7 +105,10 @@ namespace CinemaProject.Controllers
                 User, f, "AllowVideo");
 
             if (!result.Succeeded)
+            {
+                _logger.LogWarning("Forbidden video file access attempt for film {FilmId}", id);
                 return Forbid();
+            }
 
             if (string.IsNullOrEmpty(f.VideoExtension))
                 return NotFound("A film has no video");
@@ -122,7 +130,10 @@ namespace CinemaProject.Controllers
                 User, f, "AllowVideo");
 
             if (!result.Succeeded)
+            {
+                _logger.LogWarning("Forbidden video URL access attempt for film {FilmId}", id);
                 return Forbid();
+            }
 
             if (string.IsNullOrEmpty(f.VideoExtension))
                 return NotFound("A film has no video");
@@ -158,6 +169,7 @@ namespace CinemaProject.Controllers
                 return BadRequest("Mime does not match the specified extension of the file");
 
             await _service.UpdateVideoAsync(f, video.OpenReadStream, ext, mime);
+            _logger.LogInformation("Video updated for film {FilmId}", id);
             return Ok();
         }
 

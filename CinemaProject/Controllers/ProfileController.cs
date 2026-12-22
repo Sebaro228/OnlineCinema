@@ -11,7 +11,7 @@ namespace CinemaProject.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    public class ProfileController(ProfileService service, IMapper mapper) : ControllerBase
+    public class ProfileController(ProfileService service, IMapper mapper, ILogger<ProfileController> logger) : ControllerBase
     {
         string userId => User.FindFirstValue(ClaimTypes.NameIdentifier);
         [HttpGet("GetProfile")]
@@ -24,20 +24,31 @@ namespace CinemaProject.Controllers
         public async Task<IActionResult> UpdateProfile(UpdateProfile updateProfileDTO)
         {
             await service.UpdateProfileAsync(userId, updateProfileDTO);
+            logger.LogInformation("Profile updated for user {UserId}", userId);
             return Ok();
         }
         [HttpPut("ChangePassword")]
         public async Task<IActionResult> ChangePassword(ChangePassword changePasswordDTO)
         {
             var (success, error) = await service.ChangePassword(userId, changePasswordDTO);
-            if (!success) return BadRequest(error);
+            if (!success)
+            {
+                logger.LogWarning("Password change failed for user {UserId}: {Error}", userId, error);
+                return BadRequest(error);
+            }
+            logger.LogInformation("Password changed for user {UserId}", userId);
             return Ok();
         }
         [HttpDelete("DeleteProfile")]
         public async Task<IActionResult> DeleteProfile(DeleteProfile deleteProfileDTO)
         {
             var (success, error) = await service.DeleteProfile(userId, deleteProfileDTO);
-            if (!success) return BadRequest(error);
+            if (!success)
+            {
+                logger.LogWarning("Profile deletion failed for user {UserId}: {Error}", userId, error);
+                return BadRequest(error);
+            }
+            logger.LogInformation("Profile deleted for user {UserId}", userId);
             return Ok();
         }
     }

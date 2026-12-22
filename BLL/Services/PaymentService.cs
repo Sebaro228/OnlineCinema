@@ -1,6 +1,7 @@
 ﻿using BLL.Interfaces;
 using Domain.DTOs;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Stripe;
 using Stripe.Checkout;
 using System;
@@ -20,7 +21,8 @@ namespace BLL.Services
         readonly UserService _userService;
         readonly ISubscriptionService _subscriptionService;
         readonly ITariffService _tariffService;
-        public PaymentService(IConfiguration configuration, UserService userService, ISubscriptionService subscriptionService, ITariffService tariffService)
+        readonly ILogger<PaymentService> _logger;
+        public PaymentService(IConfiguration configuration, UserService userService, ISubscriptionService subscriptionService, ITariffService tariffService, ILogger<PaymentService> logger)
         {
             _webhookSecret = configuration["Stripe:WebhookSecret"];
             var secretKey = configuration["Stripe:SecretKey"];
@@ -28,6 +30,7 @@ namespace BLL.Services
             _userService = userService;
             _subscriptionService = subscriptionService;
             _tariffService = tariffService;
+            _logger = logger;
         }
         public async Task<string> CreateSubscriptionCheckoutSession(string userId, string userEmail, string priceId, string level, string? existingStripeCustomerId = null)
         {
@@ -97,6 +100,7 @@ namespace BLL.Services
             }
             catch (StripeException ex)
             {
+                _logger.LogError(ex, "Stripe subscription upgrade failed for {SubscriptionId}", stripeSubscriptionId);
                 return $"{ex.Message}";
             }
         }
@@ -120,6 +124,8 @@ namespace BLL.Services
                 stripeSignatureHeader,
                 _webhookSecret
             );
+
+            _logger.LogInformation("Processing Stripe webhook event {EventType} ({EventId})", stripeEvent.Type, stripeEvent.Id);
 
             switch (stripeEvent.Type)
             {
@@ -158,7 +164,11 @@ namespace BLL.Services
 
                 case EventTypes.InvoicePaymentFailed:
                     var failedInvoice = stripeEvent.Data.Object as Invoice;
-                    if (failedInvoice != null) return "Payment failed, please try again later";
+                    if (failedInvoice != null)
+                    {
+                        _logger.LogWarning("Stripe invoice payment failed for customer {CustomerId}", failedInvoice.CustomerId);
+                        return "Payment failed, please try again later";
+                    }
                     break;
 
                 case EventTypes.CustomerSubscriptionDeleted:

@@ -6,6 +6,7 @@ using Domain.DTOs;
 using Domain.Models;
 using FFMpegCore;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,11 +19,13 @@ namespace BLL.Services
     public class FilmService : Service<Film>, IFilmService
     {
         private readonly IFilmRepository _repository;
+        private readonly ILogger<FilmService> _logger;
         private readonly int ExpiryMinutes = 30;
 
-        public FilmService(IFilmRepository repository) : base(repository)
+        public FilmService(IFilmRepository repository, ILogger<FilmService> logger) : base(repository)
         {
             _repository = repository;
+            _logger = logger;
         }
 
         public override async Task DeleteAsync(Film f)
@@ -68,7 +71,7 @@ namespace BLL.Services
                 try { await _repository.DeleteBlobAsync(oldPath); }
                 catch (Exception ex)
                 {
-                    Console.Error.WriteLine($"Old blob cleanup failed for '{oldPath}': {ex}");
+                    _logger.LogError(ex, "Old blob cleanup failed for {OldPath}", oldPath);
                 }
             }
         }
@@ -78,7 +81,7 @@ namespace BLL.Services
             try { await _repository.DeleteBlobAsync(path); }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"New blob cleanup failed for '{path}': {ex}");
+                _logger.LogError(ex, "New blob cleanup failed for {Path}", path);
             }
         }
 
