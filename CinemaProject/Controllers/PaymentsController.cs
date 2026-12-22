@@ -52,15 +52,10 @@ namespace CinemaProject.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var user = await _userService.GetAsync(userId);
-            var tariffs = await _tariffService.GetAllAsync();
-            var tariff = tariffs.FirstOrDefault(t => t.Title == level);
-            var priceId = tariff?.Id;
-            if (user?.Subscription?.Tariff?.Title == null || user?.Subscription?.Tariff?.Title != level)
-            {
-                var result = await _paymentService.UpgradeSubscriptionAsync(user.Subscription.Id, priceId);
-                return Ok(result);
-            }
-            var sessionUrl = await _paymentService.CreateSubscriptionCheckoutSession(userId, user.Email, priceId, level, user.StripeCustomerId);
+            var tariff = await _tariffService.FirstOrDefaultAsync(t => t.Title == level);
+            if (tariff == null) return NotFound($"Tariff '{level}' not found");
+
+            var sessionUrl = await _paymentService.CreateSubscriptionCheckoutSession(userId, user.Email, tariff.Id, level, user.StripeCustomerId);
             return Ok(sessionUrl);
         }
         [HttpPost("createCustomerPortalSession")]
