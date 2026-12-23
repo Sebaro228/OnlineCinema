@@ -85,6 +85,14 @@ namespace CinemaProject.Controllers
             if (ticket == null) return NotFound();
             return Ok(ticket);
         }
+        [HttpGet("GetAllTickets")]
+        public async Task<IActionResult> GetAllTickets()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null) return Unauthorized();
+            var tickets = await ticketService.GetAllTickets(userId);
+            return Ok(tickets);
+        }
         [AllowAnonymous]
         [HttpPost("HandleEmailReceived")]
         public async Task<IActionResult> HandleEmailReceived([FromBody] ResendWebhookPayload payload)

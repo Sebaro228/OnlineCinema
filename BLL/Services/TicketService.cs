@@ -151,6 +151,11 @@ namespace BLL.Services
             var tickets = await GetAllAsync();
             return tickets.FirstOrDefault(t => (t.UserId == userId || t.AgentId == userId) && t.IsOpen);
         }
+        public async Task<List<Ticket>> GetAllTickets(string userId)
+        {
+            var tickets = await GetAllAsync();
+            return tickets.Where(t => (t.UserId == userId || t.AgentId == userId)).ToList();
+        }
         public async Task<(bool success, string? message)> HandleEmailReceived(ResendWebhookPayload payload) 
         {
             if (payload.Type != "email.received" || payload.Data == null)   
