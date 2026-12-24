@@ -1,4 +1,5 @@
-﻿using BLL.Hubs;
+﻿using BLL.Clients;
+using BLL.Hubs;
 using DAL.Interfaces;
 using Domain.DTOs;
 using Domain.Enums;
@@ -26,7 +27,8 @@ namespace BLL.Services
         IConfiguration _configuration;
         IResend _resendClient;
         IHubContext<ChatHub> _hubContext;
-        public TicketService(IRepository<Ticket> rep, EmailService emailService, UserManager<User> userManager, IConfiguration configuration, IResend resendClient, IHubContext<ChatHub> hubContext) : base(rep)
+        GeminiClient _geminiClient;
+        public TicketService(IRepository<Ticket> rep, EmailService emailService, UserManager<User> userManager, IConfiguration configuration, IResend resendClient, IHubContext<ChatHub> hubContext, GeminiClient geminiClient) : base(rep)
         {
             _rep = rep;
             _emailService = emailService;
@@ -34,6 +36,7 @@ namespace BLL.Services
             _configuration = configuration;
             _resendClient = resendClient;
             _hubContext = hubContext;
+            _geminiClient = geminiClient;
         }
 
         public async Task<Ticket?> CreateTicket(CreateTicket request, string userId)
@@ -65,6 +68,7 @@ namespace BLL.Services
                     });
                 }
             }
+            ticket.TicketPriority = await _geminiClient.GetPriority(ticket, _configuration["Gemini:ApiKey"] ?? string.Empty);
             await CreateAsync(ticket);
             return ticket;  
         }
@@ -82,7 +86,10 @@ namespace BLL.Services
         public async Task<List<Ticket>> GetOpenedTickets()
         {
             var tickets = await GetAllAsync();
-            return tickets.Where(x => x.IsOpen).ToList();
+            return tickets
+                .Where(x => x.IsOpen)
+                .OrderByDescending(x => x.TicketPriority)
+                .ToList();
         }
         public async Task<(bool success, string? message)> Responce(string ticketId, string id, MessageDto message) 
         {

@@ -1,5 +1,6 @@
 using Azure.Identity;
 using Azure.Storage.Blobs;
+using BLL.Clients;
 using BLL.Hubs;
 using BLL.Interfaces;
 using BLL.Services;
@@ -148,6 +149,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<GeminiClient>();
 builder.Services.AddScoped<TicketService>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddTransient<EmailService>();
