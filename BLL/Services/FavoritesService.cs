@@ -33,5 +33,8 @@ namespace BLL.Services
 
         public List<Film> GetFavoritesAsync(User u)
             => u.Favorites;
+
+        public bool IsInFavoritesAsync(User u, string filmId)
+            => u.Favorites.Any(f => string.Equals(f.Id, filmId));
     }
 }

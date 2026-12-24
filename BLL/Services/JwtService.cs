@@ -31,7 +31,7 @@ namespace BLL.Services
                 new Claim(ClaimTypes.Name, user.UserName),
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim("subscription", user.Subscription?.Tariff?.Title ?? "Free"),
+                new Claim("subscription", user.Subscription?.Tariff?.Price.ToString() ?? "0"),
                 new Claim("expiryDate", (user.Subscription?.ExpiryDate ?? DateOnly.MaxValue).ToString())
             };
             claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));

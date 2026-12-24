@@ -22,7 +22,8 @@ namespace Domain.Models
         public string PosterMime { get; set; } = string.Empty;
         public string PosterBlobPath { get; set; } = string.Empty;
         public string VideoBlobPath { get; set; } = string.Empty;
-        public Tariff? RequiredSubscription { get; set; }
+        public string? RequiredTariffId {  get; set; }
+        public Tariff? RequiredTariff { get; set; }
         public List<Trailer> Trailers { get; set; } = new();
         public List<FilmParticipation> Participations { get; set; } = new();
         [JsonIgnore]

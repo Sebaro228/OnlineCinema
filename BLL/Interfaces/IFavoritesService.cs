@@ -12,5 +12,6 @@ namespace BLL.Interfaces
         public Task AddFavoriteFilmAsync(User u, Film f);
         public Task RemoveFavoriteFilmAsync(User u, Film f);
         public List<Film> GetFavoritesAsync(User u);
+        public bool IsInFavoritesAsync(User u, string filmId);
     }
 }

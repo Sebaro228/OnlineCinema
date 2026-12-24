@@ -13,13 +13,8 @@ namespace Domain.Policies.Handlers
     public class AllowVideoHandler 
         : AuthorizationHandler<AllowVideoRequirement, Film>
     {
-        //потім виправиш це на роботу саме з моделлю тарифів так як тобі зручно, я закоментував щоб білд не падав
-        private bool IsSuitableSubscription(string? subscription, Film resource) {
-            //Enum.TryParse<SubscriptionLevel>(subscription, out var level);
-
-            //return Enum.IsDefined(level) && level >= resource.RequiredSubscription;
-            return true;
-        }
+        private bool IsSuitableSubscription(double price, Film resource)
+            => price >= (resource.RequiredTariff?.Price ?? 0.0);
 
         private bool IsNotExpired(string? expiryDate, Film resource)
         {
@@ -32,13 +27,13 @@ namespace Domain.Policies.Handlers
             AllowVideoRequirement requirement,
             Film resource)
         {
-            string? subscription = context.User
-                .FindFirst("subscription")?.Value;
+            double.TryParse(context.User
+                .FindFirst("subscription")?.Value, out double price);
 
             string? expiryDate = context.User
                 .FindFirst("expiryDate")?.Value;
 
-            if (IsSuitableSubscription(subscription, resource) &&
+            if (IsSuitableSubscription(price, resource) &&
                 IsNotExpired(expiryDate, resource))
             {
                 context.Succeed(requirement);

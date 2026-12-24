@@ -8,7 +8,6 @@ namespace Domain.DTOs
 {
     public class TimecodeDto
     {
-        //public string UserId { get; set; } = string.Empty;
         public string FilmId {  get; set; } = string.Empty;
         public double Seconds {  get; set; }
     }
