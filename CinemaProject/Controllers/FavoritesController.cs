@@ -39,6 +39,9 @@ namespace CinemaProject.Controllers
             if( f is null)
                 return NotFound("A film was not found");
 
+            if (_favoritesService.IsInFavoritesAsync(u, filmId))
+                return BadRequest("Film already in favorites");
+
             await _favoritesService.AddFavoriteFilmAsync(u, f);
             return Ok();
         }
@@ -54,7 +57,7 @@ namespace CinemaProject.Controllers
             if (f is null)
                 return NotFound("A film was not found");
 
-            if (!u.Favorites.Any(fav => string.Equals(f.Id, fav.Id)))
+            if (!_favoritesService.IsInFavoritesAsync(u, filmId))
                 return NotFound("This film is not in the favorites");
 
             await _favoritesService.RemoveFavoriteFilmAsync(u, f);

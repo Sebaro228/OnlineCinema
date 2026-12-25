@@ -183,7 +183,7 @@ namespace BLL.Services
         {
             string oldPath = f.PosterBlobPath;
             string oldExt = f.PosterExtension, oldMime = f.PosterMime, oldStoredPath = f.PosterBlobPath;
-            string path = $"posters/{f.Id}/{Guid.NewGuid():N}{newExt}";
+            string path = $"posters/{f.Id}/{Guid.NewGuid():N}{newExt}"; //:N - формат(32 шістнадцятиричних цифри)
             await ReplaceFileAsync(path, oldPath, s,
                 () => { f.PosterExtension = newExt; f.PosterMime = newMime; f.PosterBlobPath = path; },
                 () => { f.PosterExtension = oldExt; f.PosterMime = oldMime; f.PosterBlobPath = oldStoredPath; });

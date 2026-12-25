@@ -11,14 +11,14 @@ namespace CinemaProject.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class FilmParticipationControllerController : ControllerBase
+    public class FilmParticipationController : ControllerBase
     {
         private readonly IFilmParticipationService _participationService;
         private readonly IFilmService _filmService;
         private readonly IParticipantService _participantService;
         private readonly IMapper _mapper;
 
-        public FilmParticipationControllerController(
+        public FilmParticipationController(
             IFilmParticipationService participationService,
             IFilmService filmService,
             IParticipantService participantService,
@@ -92,52 +92,54 @@ namespace CinemaProject.Controllers
 
         [HttpPut("Update")]
         [Authorize(Roles = "ContentManager")]
-        public async Task<IActionResult> UpdateFilmParticipations(string id, FilmParticipationDto dto)
+        public async Task<IActionResult> UpdateFilmParticipations(
+            string id, [FromBody] FilmParticipationUpdateDto dto)
         {
             if (string.IsNullOrWhiteSpace(id))
-                return BadRequest("A participation id can not be empty");
+                return BadRequest("A participation id cannot be empty");
+
             if (dto is null)
-                return BadRequest("The participation data can not be null");
-            if (string.IsNullOrWhiteSpace(dto.FilmId) &&
-                string.IsNullOrWhiteSpace(dto.ParticipantId) &&
-                (dto.ParticipantRoles is null || !dto.ParticipantRoles.Any()))
-                return BadRequest("At least one field must be provided for update");
-            if (!string.IsNullOrEmpty(dto.FilmId) && string.IsNullOrWhiteSpace(dto.FilmId))
-                return BadRequest("A film id can not be empty");
-            if (!string.IsNullOrEmpty(dto.ParticipantId) && string.IsNullOrWhiteSpace(dto.ParticipantId))
-                return BadRequest("A participant id can not be empty");
+                return BadRequest("The participation data cannot be null");
+
+            if (dto.FilmId is null &&
+                dto.ParticipantId is null &&
+                dto.ParticipantRoles is null)
+                return BadRequest("At least one field must be provided");
+
+            if (dto.FilmId is not null &&
+                string.IsNullOrWhiteSpace(dto.FilmId))
+                return BadRequest("A film id cannot be empty");
+
+            if (dto.ParticipantId is not null &&
+                string.IsNullOrWhiteSpace(dto.ParticipantId))
+                return BadRequest("A participant id cannot be empty");
+
             if (dto.ParticipantRoles is not null &&
-                dto.ParticipantRoles.Any(role => string.IsNullOrWhiteSpace(role)))
-                return BadRequest("A participant role can not be empty");
+                (dto.ParticipantRoles.Count == 0 ||
+                 dto.ParticipantRoles.Any(string.IsNullOrWhiteSpace)))
+                return BadRequest("Participant roles cannot be empty");
 
             FilmParticipation? par = await _participationService.GetAsync(id);
+
             if (par is null)
                 return NotFound();
-            string prevFilmId = par.FilmId;
 
-            if (!string.IsNullOrWhiteSpace(dto.FilmId))
-            {
-                if(!await _filmService.AnyAsync(f => string.Equals(f.Id, dto.FilmId)))
-                    return BadRequest("There is no film with this id");
+            if (dto.FilmId is not null &&
+                dto.FilmId != par.FilmId &&
+                !await _filmService.AnyAsync(f => f.Id == dto.FilmId))
+                return BadRequest("There is no film with this id");
 
-                par.FilmId = dto.FilmId;
-            }
+            if (dto.ParticipantId is not null &&
+                dto.ParticipantId != par.ParticipantId &&
+                !await _participantService.AnyAsync(p => p.Id == dto.ParticipantId))
+                return BadRequest("There is no participant with this id");
 
-            if (!string.IsNullOrWhiteSpace(dto.ParticipantId))
-            {
-                if (!await _participantService.AnyAsync(p => string.Equals(p.Id, dto.ParticipantId)))
-                {
-                    par.FilmId = prevFilmId;
-                    return BadRequest("There is no participant with this id");
-                }
-
-                par.ParticipantId = dto.ParticipantId;
-            }
-
-            if (dto.ParticipantRoles is not null && dto.ParticipantRoles.Any())
-                par.ParticipantRoles = dto.ParticipantRoles;
+            par.FilmId = dto.FilmId ?? par.FilmId;
+            par.ParticipantId = dto.ParticipantId ?? par.ParticipantId;
+            par.ParticipantRoles = dto.ParticipantRoles ?? par.ParticipantRoles;
 
             await _participationService.UpdateAsync(par);
+
             return Ok(par);
         }
     }

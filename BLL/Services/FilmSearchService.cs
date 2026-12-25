@@ -20,9 +20,9 @@ namespace BLL.Services
 
 
 
-        private IOrderedQueryable<Film> Sort<TKey>(
+        private IOrderedQueryable<Film> Sort<T>(
             IQueryable<Film> query,
-            Expression<Func<Film, TKey>> selector,
+            Expression<Func<Film, T>> selector,
             SortDirection direction
         )
         {
@@ -127,14 +127,14 @@ namespace BLL.Services
             query = ApplySorting(query, filters.Direction, filters.SortBy);
 
             List<Film> items = await query
-                .Skip((filters.Page - 1) * filters.PageSize)
-                .Take(filters.PageSize)
+                .Skip((filters.Page - 1) * filters.PageSize) //Пропускає певну кількість записів, що відповідає розміру сторінок
+                .Take(filters.PageSize) //Отримує сторінку
 
                 .Include(f => f.Trailers)
                 .Include(f => f.Participations)
-                                .ThenInclude(p => p.Participant)
+                    .ThenInclude(p => p.Participant)
 
-                .AsSplitQuery()
+                .AsSplitQuery() //Розбиває великий запит на підзапитиі
                 .ToListAsync(cancellationToken);
 
             return new FilmSearchResultDto

@@ -17,12 +17,15 @@ namespace CinemaProject.Controllers
         private readonly IFilmService _service;
         private readonly IMapper _mapper;
         private readonly ILogger<FilmController> _logger;
+        private readonly ITariffService _tariffService;
 
-        public FilmController(IFilmService service, IMapper mapper, ILogger<FilmController> logger)
+        public FilmController(IFilmService service, IMapper mapper, 
+            ILogger<FilmController> logger, ITariffService tariffService)
         {
             _service = service;
             _mapper = mapper;
             _logger = logger;
+            _tariffService = tariffService;
         }
 
         [HttpPost("Create")]
@@ -47,6 +50,11 @@ namespace CinemaProject.Controllers
             //if (!Enum.IsDefined(
             //    typeof(SubscriptionLevel), dto.RequiredSubscription))
             //    return BadRequest("Invalid subscription level");
+
+            if (string.IsNullOrWhiteSpace(dto.RequiredTariffId))
+                dto.RequiredTariffId = null;
+            else if (!await _tariffService.AnyAsync(t => t.Id == dto.RequiredTariffId))
+                return BadRequest("Invalid tariff id");
 
             if (!double.IsFinite(dto.Rating) ||
                 dto.Rating < 0 || dto.Rating > 10)
@@ -117,7 +125,7 @@ namespace CinemaProject.Controllers
             if (dto.Title is null &&
                 dto.Description is null &&
                 dto.Year is null &&
-                dto.RequiredSubscription is null &&
+                dto.RequiredTariffId is not null && string.IsNullOrEmpty(dto.RequiredTariffId) &&
                 dto.Rating is null &&
                 dto.Genre is null &&
                 dto.Country is null)
@@ -137,11 +145,10 @@ namespace CinemaProject.Controllers
                  dto.Year.Value > DateTime.UtcNow.Year))
                 return BadRequest("Invalid release year");
 
-            //if (dto.RequiredSubscription.HasValue &&
-            //    !Enum.IsDefined(
-            //        typeof(SubscriptionLevel),
-            //        dto.RequiredSubscription.Value))
-            //    return BadRequest("Invalid subscription level");
+            if (dto.RequiredTariffId is not null &&
+                !string.IsNullOrEmpty(dto.RequiredTariffId) &&
+                !await _tariffService.AnyAsync(t => string.Equals(t.Id, dto.RequiredTariffId)))
+                return BadRequest("Invalid subscription level");
 
             if (dto.Rating.HasValue &&
                 (!double.IsFinite(dto.Rating.Value) ||
@@ -168,6 +175,9 @@ namespace CinemaProject.Controllers
             f.Rating = dto.Rating ?? f.Rating;
             f.Genre = dto.Genre ?? f.Genre;
             f.Country = dto.Country ?? f.Country;
+            f.RequiredTariffId = 
+                dto.RequiredTariffId is not null && string.IsNullOrEmpty(dto.RequiredTariffId) ? 
+                f.RequiredTariffId : dto.RequiredTariffId;
 
             //if (dto.RequiredSubscription.HasValue)
             //    f.RequiredSubscription =

@@ -109,7 +109,7 @@ namespace DAL.Migrations
                     b.Property<double>("Rating")
                         .HasColumnType("float");
 
-                    b.Property<string>("RequiredSubscriptionId")
+                    b.Property<string>("RequiredTariffId")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Title")
@@ -134,7 +134,7 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RequiredSubscriptionId");
+                    b.HasIndex("RequiredTariffId");
 
                     b.ToTable("Films", (string)null);
                 });
@@ -598,11 +598,12 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Domain.Models.Film", b =>
                 {
-                    b.HasOne("Domain.Models.Tariff", "RequiredSubscription")
-                        .WithMany()
-                        .HasForeignKey("RequiredSubscriptionId");
+                    b.HasOne("Domain.Models.Tariff", "RequiredTariff")
+                        .WithMany("Films")
+                        .HasForeignKey("RequiredTariffId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
-                    b.Navigation("RequiredSubscription");
+                    b.Navigation("RequiredTariff");
                 });
 
             modelBuilder.Entity("Domain.Models.Message", b =>
@@ -731,6 +732,11 @@ namespace DAL.Migrations
             modelBuilder.Entity("Domain.Models.Participant", b =>
                 {
                     b.Navigation("Participations");
+                });
+
+            modelBuilder.Entity("Domain.Models.Tariff", b =>
+                {
+                    b.Navigation("Films");
                 });
 
             modelBuilder.Entity("Domain.Models.Ticket", b =>

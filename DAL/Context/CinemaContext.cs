@@ -75,8 +75,14 @@ namespace DAL.Context
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.HasDbFunction( typeof(CinemaContext).GetMethod(nameof(GetTitleSimilarity))! )
-            .HasName("JARO_WINKLER_SIMILARITY")
-            .IsBuiltIn();
+                .HasName("JARO_WINKLER_SIMILARITY")
+                .IsBuiltIn();
+
+            modelBuilder.Entity<Film>()
+                .HasOne(f => f.RequiredTariff)
+                .WithMany(t => t.Films)
+                .HasForeignKey(f => f.RequiredTariffId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
 
         public static int GetTitleSimilarity(string first, string second)

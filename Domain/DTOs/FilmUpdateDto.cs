@@ -13,7 +13,7 @@ namespace Domain.DTOs
         public string? Title { get; set; }
         public string? Description { get; set; }
         public int? Year { get; set; }
-        public int? RequiredSubscription { get; set; }
+        public string? RequiredTariffId { get; set; } = string.Empty;
         public double? Rating { get; set; }
         public string? Genre { get; set; }
         public string? Country { get; set; }
