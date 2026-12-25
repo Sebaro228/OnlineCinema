@@ -104,6 +104,52 @@ namespace BLL.Services
                 return $"{ex.Message}";
             }
         }
+        public async Task<(double? amount, string? error)> GetUpgradePriceAsync(string stripeSubscriptionId, string priceId)
+        {
+            try
+            {
+                var systemSubscriptionService = new Stripe.SubscriptionService(_stripeClient);
+                var currentSubscription = await systemSubscriptionService.GetAsync(stripeSubscriptionId);
+                var currentItem = currentSubscription.Items.Data[0];
+
+                var priceService = new PriceService(_stripeClient);
+                var newPrice = await priceService.GetAsync(priceId);
+                var currentAmount = currentItem.Price?.UnitAmount ?? 0;
+                var newAmount = newPrice.UnitAmount ?? 0;
+
+                if (newAmount <= currentAmount)
+                {
+                    return (null, "New subscription must be more expensive than the current one");
+                }
+
+                var invoiceService = new InvoiceService(_stripeClient);
+                var previewInvoice = await invoiceService.CreatePreviewAsync(new InvoiceCreatePreviewOptions
+                {
+                    Customer = currentSubscription.CustomerId,
+                    Subscription = stripeSubscriptionId,
+                    SubscriptionDetails = new InvoiceSubscriptionDetailsOptions
+                    {
+                        ProrationBehavior = "always_invoice",
+                        ProrationDate = DateTime.UtcNow,
+                        Items = new List<InvoiceSubscriptionDetailsItemOptions>
+                        {
+                            new InvoiceSubscriptionDetailsItemOptions
+                            {
+                                Id = currentItem.Id,
+                                Price = priceId
+                            }
+                        }
+                    }
+                });
+
+                return (previewInvoice.AmountDue / 100.0, null);
+            }
+            catch (StripeException ex)
+            {
+                _logger.LogError(ex, "Stripe upgrade price preview failed for {SubscriptionId}", stripeSubscriptionId);
+                return (null, ex.Message);
+            }
+        }
         public async Task<string> CreateCustomerPortalSessionAsync(string stripeCustomerId)
         {
             var options = new Stripe.BillingPortal.SessionCreateOptions

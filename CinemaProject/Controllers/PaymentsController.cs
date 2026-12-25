@@ -70,5 +70,21 @@ namespace CinemaProject.Controllers
             var sessionUrl = await _paymentService.CreateCustomerPortalSessionAsync(user.StripeCustomerId);
             return Ok(sessionUrl);
         }
+        [HttpGet("upgradePrice")]
+        public async Task<IActionResult> GetUpgradePrice(string level)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = await _userService.GetAsync(userId);
+            if (user?.Subscription == null || string.IsNullOrEmpty(user.Subscription.Id) || user.Subscription.Tariff?.Title == "Free")
+                return BadRequest("User does not have an active paid subscription");
+
+            var tariff = await _tariffService.FirstOrDefaultAsync(t => t.Title == level);
+            if (tariff == null) return NotFound($"Tariff '{level}' not found");
+
+            var (amount, error) = await _paymentService.GetUpgradePriceAsync(user.Subscription.Id, tariff.Id);
+            if (error != null) return BadRequest(error);
+
+            return Ok(amount);
+        }
     }
 }
