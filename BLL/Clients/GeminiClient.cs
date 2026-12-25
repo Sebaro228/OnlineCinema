@@ -29,6 +29,8 @@ namespace BLL.Clients
         const string SupportFallbackMessage =
             "Вибачте, зараз AI-асистент тимчасово недоступний. Будь ласка, спробуйте ще раз пізніше або зверніться до живого агента підтримки.";
 
+        const long MaxInlineFileBytes = 15 * 1024 * 1024; // 15 MB
+
         public async Task<Priority> GetPriority(Ticket ticket, string apiKey)
         {
             if (ticket == null || string.IsNullOrWhiteSpace(apiKey))
@@ -39,7 +41,7 @@ namespace BLL.Clients
 
             try
             {
-                var firstMessage = ticket.Messages?.FirstOrDefault()?.Content;
+                var firstMessage = ticket.Messages?.FirstOrDefault();
                 var topic = ticket.Topic;
 
                 var requestBody = new
@@ -56,10 +58,7 @@ namespace BLL.Clients
                         new
                         {
                             role = "user",
-                            parts = new[]
-                            {
-                                new { text = $"Topic: {topic}\nFirstMessage: {firstMessage}" }
-                            }
+                            parts = await BuildMessagePartsAsync($"Topic: {topic}\nFirstMessage: {firstMessage?.Content}", firstMessage?.FilePath)
                         }
                     },
                     generationConfig = new
@@ -116,7 +115,7 @@ namespace BLL.Clients
 
                 var contents = new List<object>();
                 var orderedMessages = (ticket.Messages ?? new List<Message>())
-                    .Where(m => !string.IsNullOrWhiteSpace(m.Content))
+                    .Where(m => !string.IsNullOrWhiteSpace(m.Content) || !string.IsNullOrWhiteSpace(m.FilePath))
                     .OrderBy(m => m.SendedAt)
                     .ToList();
 
@@ -141,7 +140,7 @@ namespace BLL.Clients
                         contents.Add(new
                         {
                             role,
-                            parts = new[] { new { text } }
+                            parts = await BuildMessagePartsAsync(text, msg.FilePath)
                         });
                     }
                 }
@@ -210,6 +209,81 @@ namespace BLL.Clients
                 return null;
 
             return parts[0].GetProperty("text").GetString();
+        }
+
+        async Task<List<object>> BuildMessagePartsAsync(string? text, string? filePath)
+        {
+            var parts = new List<object>();
+
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                parts.Add(new { text });
+            }
+
+            if (!string.IsNullOrWhiteSpace(filePath))
+            {
+                if (!File.Exists(filePath))
+                {
+                    logger?.LogWarning("Attachment file not found: {FilePath}", filePath);
+                }
+                else
+                {
+                    var mimeType = GetMimeType(filePath);
+                    var fileInfo = new FileInfo(filePath);
+
+                    if (mimeType == null)
+                    {
+                        logger?.LogWarning("Unsupported attachment type skipped: {FilePath}", filePath);
+                    }
+                    else if (fileInfo.Length > MaxInlineFileBytes)
+                    {
+                        logger?.LogWarning("Attachment exceeds inline limit ({Size} bytes) and was skipped: {FilePath}", fileInfo.Length, filePath);
+                    }
+                    else
+                    {
+                        var bytes = await File.ReadAllBytesAsync(filePath);
+                        parts.Add(new
+                        {
+                            inline_data = new
+                            {
+                                mime_type = mimeType,
+                                data = Convert.ToBase64String(bytes)
+                            }
+                        });
+                    }
+                }
+            }
+
+            if (parts.Count == 0)
+            {
+                parts.Add(new { text = string.Empty });
+            }
+
+            return parts;
+        }
+
+        static string? GetMimeType(string filePath)
+        {
+            return Path.GetExtension(filePath).ToLowerInvariant() switch
+            {
+                ".png" => "image/png",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".webp" => "image/webp",
+                ".gif" => "image/gif",
+                ".heic" => "image/heic",
+                ".heif" => "image/heif",
+                ".pdf" => "application/pdf",
+                ".txt" or ".log" => "text/plain",
+                ".csv" => "text/csv",
+                ".json" => "application/json",
+                ".html" or ".htm" => "text/html",
+                ".mp3" => "audio/mp3",
+                ".wav" => "audio/wav",
+                ".ogg" => "audio/ogg",
+                ".mp4" => "video/mp4",
+                ".webm" => "video/webm",
+                _ => null
+            };
         }
     }
 }
