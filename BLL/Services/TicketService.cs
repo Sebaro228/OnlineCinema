@@ -68,6 +68,16 @@ namespace BLL.Services
                     });
                 }
             }
+            if (ticket.ConversationType == Conversation.AI)
+            {
+                ticket.AgentId = "AI";
+                var responce = await _geminiClient.GetSupportReply(ticket, _configuration["Gemini:ApiKey"] ?? string.Empty);
+                ticket.Messages.Add(new Message
+                {
+                    Content = responce.Content,
+                    SenderId = "AI"
+                });
+            }
             ticket.TicketPriority = await _geminiClient.GetPriority(ticket, _configuration["Gemini:ApiKey"] ?? string.Empty);
             await CreateAsync(ticket);
             return ticket;  
@@ -103,7 +113,6 @@ namespace BLL.Services
                 FilePath = message.FilePath,
                 SenderId = id
             });
-            await UpdateAsync(ticket);
             if (ticket.ConversationType == Conversation.Email && ticket.AgentId == id)
             {
                 var user = await _userManager.FindByIdAsync(ticket.UserId);
@@ -126,6 +135,16 @@ namespace BLL.Services
                         await SendChatMessageAsync(ticket.Id, user.UserName!, message);
                 }
             }
+            if (ticket.ConversationType == Conversation.AI)
+            {
+                var responce = await _geminiClient.GetSupportReply(ticket, _configuration["Gemini:ApiKey"] ?? string.Empty);
+                ticket.Messages.Add(new Message
+                {
+                    Content = responce.Content,
+                    SenderId = "AI"
+                });
+            }
+            await UpdateAsync(ticket);
             return (true, null);
         }
         public async Task<(bool success, string? message)> CloseTicket(string ticketId, string id)
