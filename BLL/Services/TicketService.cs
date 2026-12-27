@@ -28,7 +28,8 @@ namespace BLL.Services
         IResend _resendClient;
         IHubContext<ChatHub> _hubContext;
         GeminiClient _geminiClient;
-        public TicketService(IRepository<Ticket> rep, EmailService emailService, UserManager<User> userManager, IConfiguration configuration, IResend resendClient, IHubContext<ChatHub> hubContext, GeminiClient geminiClient) : base(rep)
+        SupportFileService _supportFileService;
+        public TicketService(IRepository<Ticket> rep, EmailService emailService, UserManager<User> userManager, IConfiguration configuration, IResend resendClient, IHubContext<ChatHub> hubContext, GeminiClient geminiClient, SupportFileService supportFileService) : base(rep)
         {
             _rep = rep;
             _emailService = emailService;
@@ -37,6 +38,7 @@ namespace BLL.Services
             _resendClient = resendClient;
             _hubContext = hubContext;
             _geminiClient = geminiClient;
+            _supportFileService = supportFileService;
         }
 
         public async Task<Ticket?> CreateTicket(CreateTicket request, string userId)
@@ -50,10 +52,11 @@ namespace BLL.Services
                 UserId = userId,
                 ConversationType = request.ConversationType
             };
+            var storedFilePath = await UploadFileIfExistsAsync(ticket.Id, request.FilePath);
             ticket.Messages.Add(new Message
             {
                 Content = request.FirstMessage,
-                FilePath = request.FilePath,
+                FilePath = storedFilePath,
                 SenderId = userId
             });
             if (ticket.ConversationType == Conversation.LiveChat)
@@ -107,10 +110,11 @@ namespace BLL.Services
             if (ticket == null) return (false, "Ticket not found");
             if (!ticket.IsOpen) return (false, "Ticket is closed");
             if (ticket.AgentId != id && ticket.UserId != id) return (false, "You are not the owner of this ticket");
+            var storedFilePath = await UploadFileIfExistsAsync(ticket.Id, message.FilePath);
             ticket.Messages.Add(new Message
             {
                 Content = message.Content,
-                FilePath = message.FilePath,
+                FilePath = storedFilePath,
                 SenderId = id
             });
             if (ticket.ConversationType == Conversation.Email && ticket.AgentId == id)
@@ -163,13 +167,32 @@ namespace BLL.Services
             return (true, null);
         }
 
+        private async Task<string?> UploadFileIfExistsAsync(string ticketId, string? filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+                return filePath;
+
+            await using var stream = File.OpenRead(filePath);
+            var (blobPath, _, _) = await _supportFileService.UploadAsync(ticketId, stream, Path.GetFileName(filePath));
+            return blobPath;
+        }
+
         private async Task SendChatMessageAsync(string chatRoomName, string userName, MessageDto message)
         {
             await _hubContext.Clients.Group(chatRoomName).SendAsync("ReceiveMessage", userName, message.Content);
-            if (!string.IsNullOrEmpty(message.FilePath) && File.Exists(message.FilePath))
+            if (!string.IsNullOrEmpty(message.FilePath))
             {
-                var bytes = await File.ReadAllBytesAsync(message.FilePath);
-                await _hubContext.Clients.Group(chatRoomName).SendAsync("ReceiveFile", userName, bytes);
+                if (File.Exists(message.FilePath))
+                {
+                    var bytes = await File.ReadAllBytesAsync(message.FilePath);
+                    await _hubContext.Clients.Group(chatRoomName).SendAsync("ReceiveFile", userName, bytes);
+                }
+                else
+                {
+                    var file = await _supportFileService.DownloadBytesAsync(message.FilePath);
+                    if (file != null)
+                        await _hubContext.Clients.Group(chatRoomName).SendAsync("ReceiveFile", userName, file.Value.bytes);
+                }
             }
         }
         public async Task<Ticket?> GetTicketByUserId(string userId)
@@ -181,6 +204,24 @@ namespace BLL.Services
         {
             var tickets = await GetAllAsync();
             return tickets.Where(t => (t.UserId == userId || t.AgentId == userId)).ToList();
+        }
+        public async Task<(bool success, string? error, Stream? stream, string? contentType, string? fileName)> DownloadFile(string ticketId, string messageId, string userId)
+        {
+            var ticket = await GetAsync(ticketId);
+            if (ticket == null) return (false, "Ticket not found", null, null, null);
+            if (ticket.AgentId != userId && ticket.UserId != userId)
+                return (false, "You are not the owner of this ticket", null, null, null);
+
+            var message = ticket.Messages.FirstOrDefault(m => m.Id == messageId);
+            if (message == null) return (false, "Message not found", null, null, null);
+            if (string.IsNullOrWhiteSpace(message.FilePath))
+                return (false, "Message does not contain a file", null, null, null);
+
+            var file = await _supportFileService.OpenReadAsync(message.FilePath);
+            if (file == null) return (false, "File not found", null, null, null);
+
+            var fileName = Path.GetFileName(message.FilePath);
+            return (true, null, file.Value.stream, file.Value.contentType, fileName);
         }
         public async Task<(bool success, string? message)> HandleEmailReceived(ResendWebhookPayload payload) 
         {

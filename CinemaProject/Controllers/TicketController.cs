@@ -93,6 +93,22 @@ namespace CinemaProject.Controllers
             var tickets = await ticketService.GetAllTickets(userId);
             return Ok(tickets);
         }
+        [HttpGet("DownloadFile/{ticketId}/{messageId}")]
+        public async Task<IActionResult> DownloadFile(string ticketId, string messageId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null) return Unauthorized();
+            var res = await ticketService.DownloadFile(ticketId, messageId, userId);
+            if (!res.success)
+            {
+                logger.LogWarning("Failed to download file for message {MessageId} in ticket {TicketId} by user {UserId}: {Message}", messageId, ticketId, userId, res.error);
+                if (res.error == "You are not the owner of this ticket")
+                    return Forbid();
+                return NotFound(res.error);
+            }
+            logger.LogInformation("File downloaded for message {MessageId} in ticket {TicketId} by user {UserId}", messageId, ticketId, userId);
+            return File(res.stream!, res.contentType!, res.fileName);
+        }
         [AllowAnonymous]
         [HttpPost("HandleEmailReceived")]
         public async Task<IActionResult> HandleEmailReceived([FromBody] ResendWebhookPayload payload)

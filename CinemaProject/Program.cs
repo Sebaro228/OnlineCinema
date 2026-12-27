@@ -151,6 +151,7 @@ builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<GeminiClient>();
 builder.Services.AddScoped<TicketService>();
+builder.Services.AddScoped<SupportFileService>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddTransient<EmailService>();
 
