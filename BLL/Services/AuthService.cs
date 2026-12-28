@@ -7,6 +7,7 @@ using Domain.DTOs;
 using Domain.Models;
 using Domain.Roles;
 using Google.Apis.Auth;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -21,7 +22,9 @@ using System.Text;
 using System.Threading.Tasks;
 namespace BLL.Services
 {
-    public class AuthService(JwtService service, RefreshTokenRepository refreshTokenRepository, UserManager<User> userManager, SignInManager<User> signInManager, EmailService emailService, IMapper mapper, IConfiguration configuration, ILogger<AuthService> logger)
+    public class AuthService(JwtService service, RefreshTokenRepository refreshTokenRepository, UserManager<User> userManager, 
+        SignInManager<User> signInManager, EmailService emailService, IMapper mapper, IConfiguration configuration, 
+        ILogger<AuthService> logger, IHttpContextAccessor httpContextAccessor)
     {
 
         // !!!
@@ -134,7 +137,11 @@ namespace BLL.Services
             if (user != null) return (false, "User is already exist");
             user = await userManager.FindByEmailAsync(register.Email);
             if (user != null) return (false, "User is already exist");
-            user = mapper.Map<User>(register);
+            user = mapper.Map<User>(register); 
+            var deviceId = GetOrCreateDeviceId();
+            var ip = httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+            user.HomeIP = ip;
+            if (!string.IsNullOrEmpty(deviceId)) user.AllowedDevices.Add(deviceId);
             var res = await userManager.CreateAsync(user, register.Password);
             if (!res.Succeeded)
             {
@@ -239,6 +246,27 @@ namespace BLL.Services
             var responce = await GetAuthResponceAsync(user, true);
             logger.LogInformation("Email confirmed for user {UserId}", user.Id);
             return (true, null, responce);
+        }
+
+        private string? GetOrCreateDeviceId()
+        {
+            var httpContext = httpContextAccessor.HttpContext;
+            if (httpContext == null) return null;
+
+            var deviceId = httpContext.Request.Cookies["device_id"];
+            if (string.IsNullOrEmpty(deviceId))
+            {
+                deviceId = Guid.NewGuid().ToString();
+                httpContext.Response.Cookies.Append("device_id", deviceId, new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Lax,
+                    Expires = DateTimeOffset.UtcNow.AddYears(1)
+                });
+            }
+
+            return deviceId;
         }
     }
 }
