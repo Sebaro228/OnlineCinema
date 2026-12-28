@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
@@ -19,5 +20,7 @@ namespace Domain.Models
         [JsonIgnore]
         public List<UserFilmTimecode> Timecodes { get; set; } = new();
         public string? StripeCustomerId { get; set; }
+        public string? HomeIP { get; set; }
+        public List<string> AllowedDevices { get; set; } = new();
     }
 }
