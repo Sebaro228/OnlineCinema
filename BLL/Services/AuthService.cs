@@ -46,6 +46,14 @@ namespace BLL.Services
                 logger.LogWarning("Login failed: invalid password for user {UserId}", user.Id);
                 return (false, "Invalid password", null);
             }
+            var deviceId = GetOrCreateDeviceId();
+            var ip = httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+            if (user.AllowedDevices.Find(x => x == deviceId) == null)
+            {
+                if (user.HomeIP != ip) return (false, "It's not your household", null);
+                user.AllowedDevices.Add(deviceId!);
+                await userManager.UpdateAsync(user);
+            }
             var responce = await GetAuthResponceAsync(user, login.RememberMe);
             logger.LogInformation("User {UserId} logged in", user.Id);
             return (true, "Success", responce);
