@@ -40,12 +40,6 @@ namespace BLL.Services
                 logger.LogWarning("Login failed: user {EmailOrUserName} not found", login.EmailOrUserName);
                 return (false, "User not found", null);
             }
-            var res = await signInManager.PasswordSignInAsync(user, login.Password, login.RememberMe, false);
-            if (!res.Succeeded)
-            {
-                logger.LogWarning("Login failed: invalid password for user {UserId}", user.Id);
-                return (false, "Invalid password", null);
-            }
             var deviceId = GetOrCreateDeviceId();
             var ip = httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
             if (user.AllowedDevices.Find(x => x == deviceId) == null)
@@ -53,6 +47,12 @@ namespace BLL.Services
                 if (user.HomeIP != ip) return (false, "It's not your household", null);
                 user.AllowedDevices.Add(deviceId!);
                 await userManager.UpdateAsync(user);
+            }
+            var res = await signInManager.PasswordSignInAsync(user, login.Password, login.RememberMe, false);
+            if (!res.Succeeded)
+            {
+                logger.LogWarning("Login failed: invalid password for user {UserId}", user.Id);
+                return (false, "Invalid password", null);
             }
             var responce = await GetAuthResponceAsync(user, login.RememberMe);
             logger.LogInformation("User {UserId} logged in", user.Id);
@@ -96,6 +96,17 @@ namespace BLL.Services
                     return (false, string.Join(", ", errors), null);
                 }
                 await userManager.AddToRoleAsync(user, Roles.User);
+            }
+            else
+            {
+                var deviceId = GetOrCreateDeviceId();
+                var ip = httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+                if (user.AllowedDevices.Find(x => x == deviceId) == null)
+                {
+                    if (user.HomeIP != ip) return (false, "It's not your household", null);
+                    user.AllowedDevices.Add(deviceId!);
+                    await userManager.UpdateAsync(user);
+                }
             }
             await signInManager.SignInAsync(user, true);
             var responce = await GetAuthResponceAsync(user);
