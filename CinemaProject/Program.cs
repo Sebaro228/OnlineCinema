@@ -90,7 +90,7 @@ builder.Services.AddSwaggerGen(options =>
 
 builder.Services.AddDbContext<CinemaContext>(opts =>
     opts.UseSqlServer(
-        builder.Configuration.GetConnectionString("CinemaDBReserve1"),
+        builder.Configuration.GetConnectionString("CinemaDB"),
         sqlOpts => sqlOpts.EnableRetryOnFailure()
     ));
 
